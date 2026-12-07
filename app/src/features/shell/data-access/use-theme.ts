@@ -1,17 +1,12 @@
 import * as SystemUI from 'expo-system-ui'
 import { useEffect } from 'react'
-import { Uniwind, useUniwind } from 'uniwind'
+import { Uniwind, useCSSVariable, useUniwind } from 'uniwind'
 
 export type Theme = 'dark' | 'light' | 'system'
 export type ThemeOption = { label: string; name: Theme }
 
-const ACTIVE_TINT = '#208AEF'
-const BG_DARK = '#000000'
-const BG_LIGHT = '#FFFFFF'
-const FG_DARK = '#FAFAFA'
-const FG_LIGHT = '#111827'
-const MUTED_DARK = '#A3A3A3'
-const MUTED_LIGHT = '#6B7280'
+/** Colors are resolved from the tokens in src/global.css, so there is one source of truth. */
+const asColor = (value: unknown) => (typeof value === 'string' ? value : 'transparent')
 
 const themes: ThemeOption[] = [
   { label: 'Dark', name: 'dark' },
@@ -22,6 +17,7 @@ const themes: ThemeOption[] = [
 export interface UseThemeResult {
   activeTheme: Theme
   backgroundColor: string
+  borderColor: string
   foregroundColor: string
   iconColor: { default: string; selected: string }
   indicatorColor: string
@@ -33,7 +29,7 @@ export interface UseThemeResult {
     headerStyle: { backgroundColor: string }
     headerTitleAlign: 'left'
     headerTintColor: string
-    headerTitleStyle: { color: string }
+    headerTitleStyle: { color: string; fontFamily: string; fontSize: number }
   }
   theme: 'dark' | 'light'
   themes: ThemeOption[]
@@ -48,9 +44,18 @@ export function useTheme(): UseThemeResult {
   const { hasAdaptiveThemes, theme } = useUniwind()
   const isDark = theme === 'dark'
   const isLight = theme === 'light'
-  const backgroundColor = isLight ? BG_LIGHT : BG_DARK
-  const foregroundColor = isLight ? FG_LIGHT : FG_DARK
-  const mutedColor = isLight ? MUTED_LIGHT : MUTED_DARK
+  const [bg, fg, muted, accent, surfaceSecondary, border] = useCSSVariable([
+    '--color-background',
+    '--color-foreground',
+    '--color-muted',
+    '--color-accent',
+    '--color-surface-secondary',
+    '--color-border',
+  ])
+  const backgroundColor = asColor(bg)
+  const foregroundColor = asColor(fg)
+  const mutedColor = asColor(muted)
+  const tintColor = asColor(accent)
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(backgroundColor).catch(() => undefined)
@@ -59,9 +64,10 @@ export function useTheme(): UseThemeResult {
   return {
     activeTheme: hasAdaptiveThemes ? 'system' : theme,
     backgroundColor,
+    borderColor: asColor(border),
     foregroundColor,
-    iconColor: { default: mutedColor, selected: ACTIVE_TINT },
-    indicatorColor: isLight ? '#E6F4FE' : '#102A43',
+    iconColor: { default: mutedColor, selected: tintColor },
+    indicatorColor: asColor(surfaceSecondary),
     isDark,
     isLight,
     mutedColor,
@@ -69,11 +75,11 @@ export function useTheme(): UseThemeResult {
       headerShadowVisible: false,
       headerStyle: { backgroundColor },
       headerTitleAlign: 'left',
-      headerTintColor: ACTIVE_TINT,
-      headerTitleStyle: { color: foregroundColor },
+      headerTintColor: tintColor,
+      headerTitleStyle: { color: foregroundColor, fontFamily: 'Fraunces_600SemiBold', fontSize: 20 },
     },
     theme,
     themes,
-    tintColor: ACTIVE_TINT,
+    tintColor,
   }
 }

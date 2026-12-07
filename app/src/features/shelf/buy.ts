@@ -30,7 +30,9 @@ export async function pickInputMint(
 }
 
 export type TxOutcome =
-  { state: 'confirmed'; signature: string } | { state: 'failed'; signature: string; error: string }
+  | { state: 'confirmed'; signature: string }
+  | { state: 'failed'; signature: string; error: string }
+  | { state: 'pending'; signature: string }
 
 export const toBase58 = (sig: SignatureBytes) => getBase58Decoder().decode(sig)
 
@@ -55,8 +57,5 @@ export async function pollSignatures(rpc: Rpc, signatures: string[], timeoutMs =
     })
     if (outcomes.some((o) => !o)) await new Promise((r) => setTimeout(r, 2000))
   }
-  return outcomes.map(
-    (o, i) =>
-      o ?? { error: 'Not confirmed within 60 seconds. Check Solscan.', signature: signatures[i], state: 'failed' },
-  )
+  return outcomes.map((o, i) => o ?? { signature: signatures[i], state: 'pending' })
 }

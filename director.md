@@ -161,6 +161,10 @@ proxy/ Vercel serverless (Node/TS). The only place keys live.
   **Follow-up:** the app calls the CG public `simple/price` for SOL directly. Move this to the proxy.
 
   Committed; CI run 47929657811 building the APK.
+- 2026-12-08 **Director**:
+  - CI Android job failed after 53 minutes; the annotation shows **ENOSPC (runner disk full)**, not code. Fix: free ~30 GB of preinstalled toolchains first, plus concurrency cancel. Rerun 47939998177.
+  - Added proxy `/api/price` so the app never calls Coingecko directly (deployed, live `{"solUsd":59.29}`).
+- 2026-12-08 **B4 design pass**: receipt → portfolio metaphor. The basket is a printed receipt (mono numbers, stamped OK/THIN/REFUSED chips); serif display, grotesk body, mono numbers; paper neutrals with a green ink accent; dark mode; icon and splash; every state. Logic is untouched. Result: pending.
 
 ## 9. Risks / watch list
 

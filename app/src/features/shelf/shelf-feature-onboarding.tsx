@@ -1,8 +1,8 @@
-import { Button } from 'heroui-native/button'
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { setOnboarding } from '@/features/shelf/storage'
+import { Action, Panel, Tick, Txt } from '@/features/shelf/ui'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import type { SolanaClusterId } from '@wallet-ui/react-native-kit'
 
@@ -17,37 +17,51 @@ export function ShelfFeatureOnboarding({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <ShellUiPage>
-      <Text className="text-3xl font-semibold text-neutral-900 dark:text-white">Welcome to Shelf</Text>
-      <Text className="text-base leading-6 text-neutral-700 dark:text-neutral-300">
-        Photograph a receipt or a product. Shelf finds the public companies behind what you buy and builds a small
-        basket of tokenized stocks (xStocks) on Solana.{'\n'}Every name is checked for liquidity before you sign, and
-        you keep custody in your own wallet.
-      </Text>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked }}
-        className="flex-row gap-3"
-        onPress={() => setChecked(!checked)}
-      >
-        <Text className="text-2xl text-neutral-900 dark:text-white">{checked ? '☑' : '☐'}</Text>
-        <Text className="flex-1 text-base text-neutral-900 dark:text-white">
-          I am not a US person and not in Canada, the UK or Australia (xStocks are not offered there).
-        </Text>
-      </Pressable>
-      <View className="gap-2 rounded-xl border border-neutral-300 p-3 dark:border-neutral-700">
-        <Text className="text-sm font-semibold text-neutral-900 dark:text-white">Disclosures</Text>
-        <Text className="text-sm leading-5 text-neutral-700 dark:text-neutral-300">
-          xStocks are tokenized tracker certificates (backed 1:1 by Backed/Kraken), not shares; no voting rights; the
-          issuer can pause or reclaim tokens. Not investment advice.
-        </Text>
+    <ShellUiPage contentClassName="gap-8" contentContainerClassName="px-5 pb-10 pt-12">
+      <View className="gap-4">
+        <Txt className="font-body-semibold text-[15px] text-accent" role="body">
+          Shelf
+        </Txt>
+        <Txt accessibilityRole="header" role="display">
+          Own what you already buy.
+        </Txt>
+        <Txt role="muted">
+          Photograph a receipt or a product. Shelf finds the public companies behind it and builds a small basket of
+          tokenized stocks (xStocks) on Solana.
+        </Txt>
+        <Txt role="muted">
+          Every name is checked for liquidity before you sign, and the tokens stay in your own wallet.
+        </Txt>
       </View>
-      <Button isDisabled={!checked} onPress={() => finish('yes')} size="lg">
-        <Button.Label>Continue</Button.Label>
-      </Button>
-      <Button onPress={() => finish('practice')} variant="outline">
-        <Button.Label>I cannot confirm: Practice mode only (devnet)</Button.Label>
-      </Button>
+
+      <Panel>
+        <Txt role="strong">Before you start</Txt>
+        <Txt className="text-[15px] leading-[22px]" role="muted">
+          xStocks are tokenized tracker certificates, not shares. They carry no voting rights, and the issuer can pause
+          or reclaim tokens. This is not investment advice.
+        </Txt>
+        <View className="flex-row items-center gap-1">
+          <Tick checked={checked} label="Confirm region" onPress={() => setChecked(!checked)} />
+          <Pressable
+            accessibilityRole="button"
+            className="min-h-12 flex-1 justify-center"
+            onPress={() => setChecked(!checked)}
+          >
+            <Txt className="text-[15px] leading-[22px]">
+              I am not a US person and not in Canada, the UK or Australia, where xStocks are not offered.
+            </Txt>
+          </Pressable>
+        </View>
+      </Panel>
+
+      <View className="gap-3">
+        <Action disabled={!checked} label="Continue" onPress={() => finish('yes')} />
+        <Action label="Just practice (devnet)" onPress={() => finish('practice')} variant="quiet" />
+        <Txt className="text-center" role="caption">
+          If you cannot confirm your region, practice is the only option. It signs a test message on devnet and buys
+          nothing.
+        </Txt>
+      </View>
     </ShellUiPage>
   )
 }
