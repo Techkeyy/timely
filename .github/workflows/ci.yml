@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  proxy:
+    name: Proxy tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: proxy
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: proxy/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx vitest run
+
+  android:
+    name: Android APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    env:
+      EXPO_PUBLIC_PROXY_URL: https://shelf-proxy.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx expo prebuild -p android --no-install
+      - name: Build release + debug APKs (arm64)
+        working-directory: app/android
+        run: ./gradlew assembleRelease assembleDebug -PreactNativeArchitectures=arm64-v8a --no-daemon
+      - name: Rename with commit
+        run: |
+          mkdir -p ../out
+          cp android/app/build/outputs/apk/release/app-release.apk ../out/shelf-${GITHUB_SHA::7}-release.apk
+          cp android/app/build/outputs/apk/debug/app-debug.apk ../out/shelf-${GITHUB_SHA::7}-devclient.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shelf-apk-${{ github.sha }}
+          path: out/*.apk
+          retention-days: 14
