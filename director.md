@@ -164,7 +164,18 @@ proxy/ Vercel serverless (Node/TS). The only place keys live.
 - 2026-12-08 **Director**:
   - CI Android job failed after 53 minutes; the annotation shows **ENOSPC (runner disk full)**, not code. Fix: free ~30 GB of preinstalled toolchains first, plus concurrency cancel. Rerun 47939998177.
   - Added proxy `/api/price` so the app never calls Coingecko directly (deployed, live `{"solUsd":59.29}`).
-- 2026-12-08 **B4 design pass**: receipt → portfolio metaphor. The basket is a printed receipt (mono numbers, stamped OK/THIN/REFUSED chips); serif display, grotesk body, mono numbers; paper neutrals with a green ink accent; dark mode; icon and splash; every state. Logic is untouched. Result: pending.
+- 2026-12-08 **B4 design pass**: receipt → portfolio metaphor. The basket is a printed receipt (mono numbers, stamped OK/THIN/REFUSED chips); serif display, grotesk body, mono numbers; paper neutrals with a green ink accent; dark mode; icon and splash; every state. Logic is untouched. **Result (director-verified):** tsc and lint clean; Android export OK; text audit 0; icon viewed and looks right.
+
+  **Director fix:** a timeout after send is now a truthful PENDING state (was shown as FAILED).
+
+  **Not rendered on a device yet.**
+
+  **Open items:**
+  - Practice mode still reads holdings from mainnet.
+  - The "unknown" skip label.
+  - Template off-flow screens (tools/*) are off-palette.
+
+  Committed cd4fe04 locally; held from push until CI run 47939998177 proves the Linux build.
 
 ## 9. Risks / watch list
 
