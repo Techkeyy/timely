@@ -107,7 +107,7 @@ proxy/ Vercel serverless (Node/TS). The only place keys live.
 
 1. **Gemini API key** (free, aistudio.google.com) → Vercel env `GEMINI_API_KEY`.
 2. **Coingecko Analyst key** (hackathon form, by 12 Dec) → Vercel env `COINGECKO_API_KEY`.
-3. **Android phone** with Phantom or Solflare (or the Fake Wallet APK) plus ~$5–10 USDC and ~0.03 SOL on mainnet from a non-restricted region.
+3. **Android phone** (owner confirmed 2026-12-07 that they have one), with Phantom or Solflare (or the Fake Wallet APK) plus ~$5–10 USDC and ~0.03 SOL on mainnet from a non-restricted region.
 4. 15 real items or receipts for the vision test (pre-registered rule, §3 C1).
 
 ## 7. Decisions log
@@ -122,6 +122,24 @@ proxy/ Vercel serverless (Node/TS). The only place keys live.
 ## 8. Builder orders log
 
 (Each entry: date, order summary, result, director verdict.)
+
+- 2026-12-07 **B1 proxy**: build `proxy/` (universe, identify, verdict, basket) with vitest tests plus a live smoke script against public APIs. Hard refusal at `/api/basket`. **Result (director-verified): tsc clean, 23/23 tests, no keys.** Live smoke:
+  - universe: 107 names with a Solana mint (24 wrapped names have none).
+  - verdicts: AAPLx ok ($296k liquidity, premium 0.14%); KOx thin ($80k); UBERx refused ($0 volume).
+  - basket: built 2 unsigned Jupiter txs and refused UBERx.
+
+  **Not verified:**
+  - Gemini identify (no key; model id `gemini-3.8-flash` unconfirmed).
+  - The Coingecko pro path.
+  - Vercel deploy: **blocked by the permission classifier, so the owner must deploy or allow it.**
+
+  **Findings:**
+  - Token-2022 `scaledUiAmountConfig`, so holdings must use UI amounts.
+  - The public CG API hits 429 under the smoke run, so the Analyst key is needed.
+  - Many names are refused for $0 volume.
+
+  Committed b433b14.
+- 2026-12-07 **B2 APK toolchain**: doctor, package `fun.shelf.app`, prebuild, `assembleRelease`, badging. Result: pending.
 
 ## 9. Risks / watch list
 

@@ -1,6 +1,6 @@
-import { HttpError, handle, readJson, OPTIONS as options } from '../lib/http'
-import { identifyWithGemini, matchItems } from '../lib/identify'
-import { getUniverse } from '../lib/universe'
+import { HttpError, handle, readJson, OPTIONS as options } from '../lib/http.js'
+import { identifyWithGemini, matchItems } from '../lib/identify.js'
+import { getUniverse } from '../lib/universe.js'
 
 export const POST = handle(async (req) => {
   if (!process.env.GEMINI_API_KEY) throw new HttpError(503, 'vision_unavailable', 'GEMINI_API_KEY is not configured')

@@ -1,10 +1,10 @@
-import { cg, onchain } from './cg'
-import { DATA_TTL_MS, solanaRpcUrl } from './config'
-import { yahooTicker } from './derive'
-import { cached, fetchJson } from './http'
-import { weekendMove } from './market'
-import { premiumPct, verdictRule, type VerdictLabel } from './rules'
-import type { UniverseCoin } from './universe'
+import { cg, onchain } from './cg.js'
+import { DATA_TTL_MS, solanaRpcUrl } from './config.js'
+import { yahooTicker } from './derive.js'
+import { cached, fetchJson } from './http.js'
+import { weekendMove } from './market.js'
+import { premiumPct, verdictRule, type VerdictLabel } from './rules.js'
+import type { UniverseCoin } from './universe.js'
 
 export interface Verdict {
   coingeckoId: string

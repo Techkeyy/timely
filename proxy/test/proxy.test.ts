@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { deriveStock } from '../lib/derive'
-import { buildUniverse } from '../lib/universe'
-import { matchItems } from '../lib/identify'
-import { premiumPct, verdictRule } from '../lib/rules'
-import { checkLine, impactRefusal, validateRequest, verdictRefusal } from '../lib/basket'
-import { lastUsClose, weekendMove } from '../lib/market'
-import { parseControls, pickTopPool } from '../lib/verdict'
+import { deriveStock } from '../lib/derive.js'
+import { buildUniverse } from '../lib/universe.js'
+import { matchItems } from '../lib/identify.js'
+import { premiumPct, verdictRule } from '../lib/rules.js'
+import { checkLine, impactRefusal, validateRequest, verdictRefusal } from '../lib/basket.js'
+import { lastUsClose, weekendMove } from '../lib/market.js'
+import { parseControls, pickTopPool } from '../lib/verdict.js'
 
 const mk = (id: string, symbol: string, name: string) => ({ id, symbol, name, image: '', current_price: 100, total_volume: 5000 })
 const universe = buildUniverse(

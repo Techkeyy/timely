@@ -1,6 +1,6 @@
-import { HttpError } from './http'
-import { getUniverse } from './universe'
-import { computeVerdict } from './verdict'
+import { HttpError } from './http.js'
+import { getUniverse } from './universe.js'
+import { computeVerdict } from './verdict.js'
 
 export async function verdicts(coingeckoIds: unknown) {
   if (!Array.isArray(coingeckoIds) || !coingeckoIds.length || coingeckoIds.length > 12 || coingeckoIds.some((x) => typeof x !== 'string'))

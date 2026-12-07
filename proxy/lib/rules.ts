@@ -1,4 +1,4 @@
-import { REFUSE_LIQUIDITY_USD, REFUSE_VOLUME_USD, THIN_LIQUIDITY_USD } from './config'
+import { REFUSE_LIQUIDITY_USD, REFUSE_VOLUME_USD, THIN_LIQUIDITY_USD } from './config.js'
 
 export type VerdictLabel = 'ok' | 'thin' | 'refuse'
 

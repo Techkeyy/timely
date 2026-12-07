@@ -1,4 +1,4 @@
-import { fetchJson } from './http'
+import { fetchJson } from './http.js'
 
 const PRO = 'https://pro-api.coingecko.com/api/v3'
 const PUBLIC = 'https://api.coingecko.com/api/v3'

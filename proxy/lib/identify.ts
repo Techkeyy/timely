@@ -1,5 +1,5 @@
-import { HttpError, fetchJson } from './http'
-import type { UniverseCoin } from './universe'
+import { HttpError, fetchJson } from './http.js'
+import type { UniverseCoin } from './universe.js'
 
 export interface IdentifiedItem {
   label: string

@@ -1,8 +1,8 @@
-import { MAX_LINE_USD, MAX_LINES, MAX_PRICE_IMPACT_PCT, MIN_LINE_USD, SLIPPAGE_BPS, SOL_DECIMALS, SOL_MINT, USDC_DECIMALS, USDC_MINT } from './config'
-import { cg } from './cg'
-import { HttpError, fetchJson } from './http'
-import type { UniverseCoin } from './universe'
-import type { Verdict } from './verdict'
+import { MAX_LINE_USD, MAX_LINES, MAX_PRICE_IMPACT_PCT, MIN_LINE_USD, SLIPPAGE_BPS, SOL_DECIMALS, SOL_MINT, USDC_DECIMALS, USDC_MINT } from './config.js'
+import { cg } from './cg.js'
+import { HttpError, fetchJson } from './http.js'
+import type { UniverseCoin } from './universe.js'
+import type { Verdict } from './verdict.js'
 
 export interface BasketLine { mint: string; usd: number }
 export interface Refusal { mint: string; reason: string }

@@ -1,8 +1,8 @@
 // Live smoke test: calls the real handlers against live public APIs.
-import { GET as universeGET } from '../api/universe'
-import { POST as verdictPOST } from '../api/verdict'
-import { POST as basketPOST } from '../api/basket'
-import { POST as identifyPOST } from '../api/identify'
+import { GET as universeGET } from '../api/universe.js'
+import { POST as verdictPOST } from '../api/verdict.js'
+import { POST as basketPOST } from '../api/basket.js'
+import { POST as identifyPOST } from '../api/identify.js'
 
 const call = async (h: (r: Request) => Promise<Response>, body?: unknown) => {
   const res = await h(new Request('http://localhost/x', { method: body ? 'POST' : 'GET', body: body ? JSON.stringify(body) : undefined }))

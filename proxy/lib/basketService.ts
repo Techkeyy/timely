@@ -1,7 +1,7 @@
-import { SOL_MINT } from './config'
-import { checkLine, impactRefusal, inputAmount, jupQuote, jupSwap, solPriceUsd, validateRequest, verdictRefusal, type BasketLine, type Refusal } from './basket'
-import { getUniverse } from './universe'
-import { computeVerdict } from './verdict'
+import { SOL_MINT } from './config.js'
+import { checkLine, impactRefusal, inputAmount, jupQuote, jupSwap, solPriceUsd, validateRequest, verdictRefusal, type BasketLine, type Refusal } from './basket.js'
+import { getUniverse } from './universe.js'
+import { computeVerdict } from './verdict.js'
 
 export async function buildBasket(body: { owner?: unknown; inputMint?: unknown; lines?: unknown }) {
   validateRequest(body.owner, body.inputMint, body.lines)

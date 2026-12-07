@@ -1,7 +1,7 @@
-import { cg } from './cg'
-import { cached } from './http'
-import { UNIVERSE_TTL_MS } from './config'
-import { deriveStock, isWrapped, type Kind } from './derive'
+import { cg } from './cg.js'
+import { cached } from './http.js'
+import { UNIVERSE_TTL_MS } from './config.js'
+import { deriveStock, isWrapped, type Kind } from './derive.js'
 
 export interface UniverseCoin {
   coingeckoId: string
