@@ -40,6 +40,12 @@
           "backgroundColor": "#208AEF"
         }
       ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Shelf uses the camera to read your receipt or product photo."
+        }
+      ],
       "expo-status-bar",
       "expo-font"
     ],

@@ -1,5 +1,5 @@
-import { WalletFeatureEntry } from '@/features/wallet/wallet-feature-entry'
+import { ShelfFeatureHome } from '@/features/shelf/shelf-feature-home'
 
-export default function Wallet() {
-  return <WalletFeatureEntry />
+export default function Home() {
+  return <ShelfFeatureHome />
 }

@@ -1,9 +1,11 @@
 # Shelf: director.md
 
-> **STATUS (2026-12-07, Phase 2 PROVE FEASIBILITY): BUILDING. Core path not yet proven.**
-> - Done: template scaffolded (`expo-kit-wallet`). Jupiter mainnet quote 5 USDC→AAPLx verified (0.0002% impact). 131 xStocks found in Coingecko's `xstocks-ecosystem` category.
-> - Next: proxy (identify / verdict / basket-tx), then the device kill test (batch MWA sign on a real phone).
-> - Blocked on the owner: Gemini key, Coingecko Analyst key (form closes **12 Dec 23:59 UTC**), and an Android phone.
+> **STATUS (2026-12-07 late, Phase 2→3): BUILDING. Integration proven for the proxy; core path on a phone not yet proven.**
+> - Live proxy at https://shelf-proxy.vercel.app (universe, verdict and basket verified live; identify waits for the Gemini key).
+> - APKs come from GitHub Actions (local Windows native build impossible: MAX_PATH).
+> - App vertical slice (B3) in progress.
+> - Next: the first CI APK → install on the owner's phone over USB → kill test (one-session batch sign, mainnet, ~$3).
+> - Blocked on the owner: Gemini key, Coingecko Analyst key (form closes **12 Dec 23:59 UTC**), and the phone plugged in with USB debugging.
 
 Any director taking over: read this file top to bottom. Then read
 `Desktop/skill/master director skill.txt` (the standard) and
@@ -139,7 +141,17 @@ proxy/ Vercel serverless (Node/TS). The only place keys live.
   - Many names are refused for $0 volume.
 
   Committed b433b14.
-- 2026-12-07 **B2 APK toolchain**: doctor, package `fun.shelf.app`, prebuild, `assembleRelease`, badging. Result: pending.
+- 2026-12-07 **B2 APK toolchain**: doctor, package `fun.shelf.app`, prebuild, `assembleRelease`, badging. **Result: FAIL, root cause proven.**
+  - Bundled ninja 1.10 in SDK cmake 3.22 has no long-path support, and the native object paths exceed 260 characters (reanimated, then gesture-handler codegen, even from `C:\s`).
+  - A full build takes over 75 minutes on 4 cores.
+  - The VPS (1 core / 1 GB) is too small.
+  - **Decision:** APKs are built by GitHub Actions on Linux (`.github/workflows/ci.yml`: proxy tests + arm64 release and dev-client APKs, named with the commit). Repo `Techkeyy/shelf` is private until the freeze checks.
+  - Also bumped RN to 0.88.1 (`expo install --fix`) so prebuilt expo-modules libs are used.
+- 2026-12-07 **Director**:
+  - Proxy ESM fix (`type: module`, `.js` imports). Root cause: FUNCTION_INVOCATION_FAILED on Vercel.
+  - Deployed **https://shelf-proxy.vercel.app** with owner approval.
+  - Live verify: universe 107; AAPLx ok, premium 0.10%; KOx thin; identify returns 503 until the Gemini key is set.
+- 2026-12-07 **B3 app vertical slice**: onboarding/region, Your shelf (chain holdings, scaled UI amounts), camera → identify → basket verdict → one-session MWA `signAndSendTransactions` → confirmations, and devnet practice memo. Result: pending.
 
 ## 9. Risks / watch list
 
