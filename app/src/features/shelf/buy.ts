@@ -1,5 +1,6 @@
 import { address, getBase58Decoder, signature, type Address, type SignatureBytes } from '@solana/kit'
 import type { SolanaClient } from '@/features/cluster/data-access/create-solana-client'
+import { getSolUsd } from '@/features/shelf/api'
 import { SOL_FEE_RESERVE, SOL_MINT, USDC_MINT } from '@/features/shelf/config'
 
 type Rpc = SolanaClient['rpc']
@@ -21,8 +22,7 @@ export async function pickInputMint(
   ).reduce((sum, t) => sum + Number(t.account.data.parsed.info.tokenAmount.uiAmountString), 0)
   if (usdc >= totalUsd) return { mint: USDC_MINT }
 
-  const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=solana&vs_currencies=usd')
-  const solUsd = res.ok ? ((await res.json()) as { solana?: { usd?: number } }).solana?.usd : undefined
+  const solUsd = await getSolUsd().catch(() => undefined)
   if (!solUsd) return { error: 'Could not price SOL right now. Try again, or add USDC.' }
   const needSol = (totalUsd / solUsd) * 1.05 + SOL_FEE_RESERVE
   if (Number(lamports.value) / 1e9 >= needSol) return { mint: SOL_MINT }

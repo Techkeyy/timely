@@ -70,6 +70,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export const getUniverse = () => call<UniverseCoin[]>('/api/universe')
+export const getSolUsd = () => call<{ solUsd: number }>('/api/price').then((r) => r.solUsd)
 export const identify = (imageBase64: string, kind: 'receipt' | 'product') =>
   call<{ items: IdentifiedItem[] }>('/api/identify', { imageBase64, kind, mimeType: 'image/jpeg' })
 export const getVerdicts = (coingeckoIds: string[]) => call<Verdict[]>('/api/verdict', { coingeckoIds })

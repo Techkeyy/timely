@@ -151,7 +151,16 @@ proxy/ Vercel serverless (Node/TS). The only place keys live.
   - Proxy ESM fix (`type: module`, `.js` imports). Root cause: FUNCTION_INVOCATION_FAILED on Vercel.
   - Deployed **https://shelf-proxy.vercel.app** with owner approval.
   - Live verify: universe 107; AAPLx ok, premium 0.10%; KOx thin; identify returns 503 until the Gemini key is set.
-- 2026-12-07 **B3 app vertical slice**: onboarding/region, Your shelf (chain holdings, scaled UI amounts), camera → identify → basket verdict → one-session MWA `signAndSendTransactions` → confirmations, and devnet practice memo. Result: pending.
+- 2026-12-07 **B3 app vertical slice**: onboarding/region, Your shelf (chain holdings, scaled UI amounts), camera → identify → basket verdict → one-session MWA `signAndSendTransactions` → confirmations, and devnet practice memo. **Result (director-verified at component level):**
+  - tsc and lint clean; `expo export` OK.
+  - `check-basket`: the user is fee payer and the only signer on the live Jupiter tx.
+  - `signAndSendTransactions` = one `transact()` session (read from the source).
+
+  **Unverified (all need the phone):** camera, identify, the wallet batch prompt, confirmations, holdings parsing on live Token-2022, and practice memo.
+
+  **Follow-up:** the app calls the CG public `simple/price` for SOL directly. Move this to the proxy.
+
+  Committed; CI run 47929657811 building the APK.
 
 ## 9. Risks / watch list
 
