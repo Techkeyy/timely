@@ -3,15 +3,15 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useRef, useState } from 'react'
 import { Linking, Pressable, View } from 'react-native'
-import { identify, ProxyError } from '@/features/shelf/api'
-import { $scanItems } from '@/features/shelf/scan-store'
-import { Action, Notice, Spinner, Txt } from '@/features/shelf/ui'
+import { identify, ProxyError } from '@/features/ledge/api'
+import { $scanItems } from '@/features/ledge/scan-store'
+import { Action, Notice, Spinner, Txt } from '@/features/ledge/ui'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { formatError } from '@/features/wallet/util/format-error'
 
 const MAX_EDGE = 1280
 
-export function ShelfFeatureScan() {
+export function LedgeFeatureScan() {
   const { kind } = useLocalSearchParams<{ kind?: string }>()
   const scanKind = kind === 'product' ? 'product' : 'receipt'
   const router = useRouter()
@@ -54,11 +54,11 @@ export function ShelfFeatureScan() {
     return (
       <ShellUiPage contentClassName="gap-6" contentContainerClassName="justify-center px-5 pb-10 pt-6">
         <Txt accessibilityRole="header" role="title">
-          Shelf needs the camera
+          Ledge needs the camera
         </Txt>
         <Txt role="muted">
           It is only used to read your {scanKind === 'receipt' ? 'receipt' : 'product'}. When you take the photo, it is
-          sent to the Shelf reading service to identify the companies behind it.
+          sent to the Ledge reading service to identify the companies behind it.
         </Txt>
         {permission.canAskAgain ? (
           <Action label="Allow camera" onPress={() => void requestPermission()} />

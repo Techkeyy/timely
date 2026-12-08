@@ -67,7 +67,7 @@ function AppTabs() {
           tabBarIcon: ({ color, focused, size }) => (
             <Ionicons color={color as string} name={focused ? 'library' : 'library-outline'} size={size} />
           ),
-          title: 'Shelf',
+          title: 'Ledge',
         }}
       />
       <Tabs.Screen name="tools" options={{ href: null }} />

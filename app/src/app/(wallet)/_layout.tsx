@@ -21,10 +21,10 @@ export default function WalletLayout() {
               foregroundColor={foregroundColor}
               icon="library-outline"
               tintColor={tintColor}
-              title="Your shelf"
+              title="Your ledge"
             />
           ),
-          title: 'Your shelf',
+          title: 'Your ledge',
         }}
       />
       <Stack.Screen name="scan" options={{ title: 'Scan' }} />

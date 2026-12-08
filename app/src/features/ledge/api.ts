@@ -1,4 +1,4 @@
-import { PROXY_URL } from '@/features/shelf/config'
+import { PROXY_URL } from '@/features/ledge/config'
 
 export interface UniverseCoin {
   coingeckoId: string

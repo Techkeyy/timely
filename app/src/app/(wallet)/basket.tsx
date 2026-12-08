@@ -1,5 +1,5 @@
-import { ShelfFeatureBasket } from '@/features/shelf/shelf-feature-basket'
+import { LedgeFeatureBasket } from '@/features/ledge/ledge-feature-basket'
 
 export default function Basket() {
-  return <ShelfFeatureBasket />
+  return <LedgeFeatureBasket />
 }

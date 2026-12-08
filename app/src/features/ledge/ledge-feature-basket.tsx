@@ -1,18 +1,18 @@
+import { useLedgeWallet } from '@/features/wallet/data-access/use-ledge-wallet'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useStore } from '@nanostores/react'
-import { useMobileWallet } from '@wallet-ui/react-native-kit'
 import { useRouter } from 'expo-router'
 import { useMemo, useState } from 'react'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Pressable, Text, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
-import { buildBasket, getVerdicts, type IdentifiedItem, type Verdict } from '@/features/shelf/api'
-import { pickInputMint, pollSignatures, toBase58, type TxOutcome } from '@/features/shelf/buy'
-import { AMOUNTS_USD, solscanTx } from '@/features/shelf/config'
-import { decodeSwapTransaction } from '@/features/shelf/decode-swap-transaction'
-import { $scanItems } from '@/features/shelf/scan-store'
-import { addPurchases } from '@/features/shelf/storage'
+import { buildBasket, getVerdicts, type IdentifiedItem, type Verdict } from '@/features/ledge/api'
+import { pickInputMint, pollSignatures, toBase58, type TxOutcome } from '@/features/ledge/buy'
+import { AMOUNTS_USD, solscanTx } from '@/features/ledge/config'
+import { decodeSwapTransaction } from '@/features/ledge/decode-swap-transaction'
+import { $scanItems } from '@/features/ledge/scan-store'
+import { addPurchases } from '@/features/ledge/storage'
 import {
   Action,
   CoinGeckoAttribution,
@@ -28,7 +28,7 @@ import {
   Txt,
   usd,
   type StampTone,
-} from '@/features/shelf/ui'
+} from '@/features/ledge/ui'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { executeWalletSignAndSendTransaction } from '@/features/wallet/util/execute-wallet-sign-and-send-transaction'
 import { formatError } from '@/features/wallet/util/format-error'
@@ -62,11 +62,11 @@ function issuerText(c: Verdict['issuerControls']) {
   return parts.length ? `Issuer ${parts.join(' · ')}` : 'No issuer controls found'
 }
 
-export function ShelfFeatureBasket() {
+export function LedgeFeatureBasket() {
   const router = useRouter()
   const queryClient = useQueryClient()
   const items = useStore($scanItems)
-  const { account, getTransactionSigner, signAndSendTransactions } = useMobileWallet()
+  const { account, getTransactionSigner, signAndSendTransactions } = useLedgeWallet()
   const { client, cluster } = useAppCluster()
   const practice = cluster.id !== 'solana:mainnet'
 
@@ -105,7 +105,7 @@ export function ShelfFeatureBasket() {
   const total = chosen.reduce((s, c) => s + c.usd, 0)
 
   async function buy() {
-    if (!account) return setMessage('Connect a wallet on Your shelf first.')
+    if (!account) return setMessage('Connect a wallet on Your ledge first.')
     setPhase('working')
     setStage('building')
     setMessage(null)
@@ -113,7 +113,7 @@ export function ShelfFeatureBasket() {
     setRefused([])
     try {
       if (practice) {
-        const text = `Shelf practice: ${chosen.map((c) => `${c.line.symbol} $${c.usd}`).join(', ')}`
+        const text = `Ledge practice: ${chosen.map((c) => `${c.line.symbol} $${c.usd}`).join(', ')}`
         setStage('signing')
         const signature = await executeWalletSignAndSendTransaction({ account, client, getTransactionSigner, text })
         setStage('confirming')
@@ -245,7 +245,7 @@ export function ShelfFeatureBasket() {
           </ReceiptPaper>
         ) : null}
 
-        <Action label="Back to Your shelf" onPress={() => router.dismissTo('/')} />
+        <Action label="Back to Your ledge" onPress={() => router.dismissTo('/')} />
       </ShellUiPage>
     )
   }
@@ -352,7 +352,7 @@ export function ShelfFeatureBasket() {
       <View className="gap-3 border-t border-border bg-background px-5 pb-4 pt-3">
         {working ? <Notice>{stageText}</Notice> : null}
         {message ? <Notice tone="error">{message}</Notice> : null}
-        {!account && !message && !working ? <Notice>Connect a wallet on Your shelf to buy.</Notice> : null}
+        {!account && !message && !working ? <Notice>Connect a wallet on Your ledge to buy.</Notice> : null}
         <Action
           busy={working || (verdicts.isPending && lines.length > 0)}
           disabled={chosen.length === 0}
@@ -368,7 +368,7 @@ function ReceiptHeader({ date, subtitle }: { date: string; subtitle: string }) {
   return (
     <View className="gap-1 pb-1 pt-2">
       <View className="flex-row items-baseline justify-between">
-        <Text className="font-display text-2xl leading-8 text-paper-foreground">Shelf</Text>
+        <Text className="font-display text-2xl leading-8 text-paper-foreground">Ledge</Text>
         <Text className="font-mono text-sm text-paper-muted">{date}</Text>
       </View>
       <Text className="font-mono text-sm text-paper-muted">{subtitle}</Text>

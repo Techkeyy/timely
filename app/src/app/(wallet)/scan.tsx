@@ -1,5 +1,5 @@
-import { ShelfFeatureScan } from '@/features/shelf/shelf-feature-scan'
+import { LedgeFeatureScan } from '@/features/ledge/ledge-feature-scan'
 
 export default function Scan() {
-  return <ShelfFeatureScan />
+  return <LedgeFeatureScan />
 }

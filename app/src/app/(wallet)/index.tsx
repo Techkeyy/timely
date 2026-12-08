@@ -1,5 +1,5 @@
-import { ShelfFeatureHome } from '@/features/shelf/shelf-feature-home'
+import { LedgeFeatureHome } from '@/features/ledge/ledge-feature-home'
 
 export default function Home() {
-  return <ShelfFeatureHome />
+  return <LedgeFeatureHome />
 }

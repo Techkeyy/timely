@@ -1,7 +1,7 @@
 // Run: npx tsx scripts/check-basket.ts
 // Calls the live proxy /api/basket and decodes each tx with the SAME function the app uses.
 import { getCompiledTransactionMessageDecoder } from '@solana/kit'
-import { decodeSwapTransaction } from '../src/features/shelf/decode-swap-transaction'
+import { decodeSwapTransaction } from '../src/features/ledge/decode-swap-transaction'
 
 const PROXY = process.env.EXPO_PUBLIC_PROXY_URL ?? 'https://shelf-proxy.vercel.app'
 const OWNER = '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM'

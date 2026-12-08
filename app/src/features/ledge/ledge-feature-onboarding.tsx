@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
-import { setOnboarding } from '@/features/shelf/storage'
-import { Action, Panel, Tick, Txt } from '@/features/shelf/ui'
+import { setOnboarding } from '@/features/ledge/storage'
+import { Action, Panel, Tick, Txt } from '@/features/ledge/ui'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import type { SolanaClusterId } from '@wallet-ui/react-native-kit'
 
-export function ShelfFeatureOnboarding({ onDone }: { onDone: () => void }) {
+export function LedgeFeatureOnboarding({ onDone }: { onDone: () => void }) {
   const [checked, setChecked] = useState(false)
   const { setCluster } = useAppCluster()
 
@@ -20,13 +20,13 @@ export function ShelfFeatureOnboarding({ onDone }: { onDone: () => void }) {
     <ShellUiPage contentClassName="gap-8" contentContainerClassName="px-5 pb-10 pt-12">
       <View className="gap-4">
         <Txt className="font-body-semibold text-[15px] text-accent" role="body">
-          Shelf
+          Ledge
         </Txt>
         <Txt accessibilityRole="header" role="display">
           Own what you already buy.
         </Txt>
         <Txt role="muted">
-          Photograph a receipt or a product. Shelf finds the public companies behind it and builds a small basket of
+          Photograph a receipt or a product. Ledge finds the public companies behind it and builds a small basket of
           tokenized stocks (xStocks) on Solana.
         </Txt>
         <Txt role="muted">

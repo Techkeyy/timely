@@ -1,7 +1,7 @@
 import { address, getBase58Decoder, signature, type Address, type SignatureBytes } from '@solana/kit'
 import type { SolanaClient } from '@/features/cluster/data-access/create-solana-client'
-import { getSolUsd } from '@/features/shelf/api'
-import { SOL_FEE_RESERVE, SOL_MINT, USDC_MINT } from '@/features/shelf/config'
+import { getSolUsd } from '@/features/ledge/api'
+import { SOL_FEE_RESERVE, SOL_MINT, USDC_MINT } from '@/features/ledge/config'
 
 type Rpc = SolanaClient['rpc']
 

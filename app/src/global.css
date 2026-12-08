@@ -5,7 +5,7 @@
 @source '../node_modules/heroui-native/lib';
 
 /*
- * Shelf design tokens. Defined once, here.
+ * Ledge design tokens. Defined once, here.
  * Paper neutrals, one ink accent (deep green), one muted red for refusals and errors.
  * HeroUI variables are overridden so every HeroUI component picks up the same palette.
  */

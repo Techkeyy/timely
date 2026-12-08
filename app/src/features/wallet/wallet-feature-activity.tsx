@@ -1,5 +1,6 @@
+import { useLedgeWallet } from '@/features/wallet/data-access/use-ledge-wallet'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { getExplorerUrl, useMobileWallet } from '@wallet-ui/react-native-kit'
+import { getExplorerUrl } from '@wallet-ui/react-native-kit'
 import type { Account } from '@wallet-ui/react-native-kit'
 import * as Linking from 'expo-linking'
 import { Button } from 'heroui-native/button'
@@ -94,7 +95,7 @@ function getTransactionStatus(transaction: WalletActivityTransaction): {
 }
 
 export function WalletFeatureActivity() {
-  const wallet = useMobileWallet()
+  const wallet = useLedgeWallet()
   const { account, connect } = wallet
 
   return (

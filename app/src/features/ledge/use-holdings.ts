@@ -1,7 +1,7 @@
 import { address, type Address } from '@solana/kit'
 import { useQuery } from '@tanstack/react-query'
-import { getUniverse, type UniverseCoin } from '@/features/shelf/api'
-import { TOKEN_2022_PROGRAM } from '@/features/shelf/config'
+import { getUniverse, type UniverseCoin } from '@/features/ledge/api'
+import { TOKEN_2022_PROGRAM } from '@/features/ledge/config'
 import { mainnetRpc } from '@/features/wallet/data-access/mainnet-rpc'
 
 export const useUniverse = () => useQuery({ queryFn: getUniverse, queryKey: ['universe'], staleTime: 5 * 60_000 })

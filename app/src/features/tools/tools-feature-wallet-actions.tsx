@@ -1,4 +1,4 @@
-import { useMobileWallet } from '@wallet-ui/react-native-kit'
+import { useLedgeWallet } from '@/features/wallet/data-access/use-ledge-wallet'
 
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
@@ -9,7 +9,7 @@ import { ToolsFeatureSignTransaction } from '@/features/tools/tools-feature-sign
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 
 export function ToolsFeatureWalletActions() {
-  const wallet = useMobileWallet()
+  const wallet = useLedgeWallet()
   const { client, cluster } = useAppCluster()
   const { account, connect } = wallet
 

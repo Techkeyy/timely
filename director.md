@@ -1,11 +1,11 @@
-# Shelf: director.md
+# Ledge (formerly Shelf): director.md
 
-> **STATUS (2026-12-07 late, Phase 2→3): BUILDING. Integration proven for the proxy; core path on a phone not yet proven.**
-> - Live proxy at https://shelf-proxy.vercel.app (universe, verdict and basket verified live; identify waits for the Gemini key).
-> - APKs come from GitHub Actions (local Windows native build impossible: MAX_PATH).
-> - App vertical slice (B3) in progress.
-> - Next: the first CI APK → install on the owner's phone over USB → kill test (one-session batch sign, mainnet, ~$3).
-> - Blocked on the owner: Gemini key, Coingecko Analyst key (form closes **12 Dec 23:59 UTC**), and the phone plugged in with USB debugging.
+> **STATUS (2026-12-08, Phase 3): BUILDING. The app runs on the owner's phone (Galaxy S10+, Android 12, Phantom 26.44); the core buy is not yet proven.**
+> - **Renamed Shelf → Ledge** (owner, 2026-12-08). The app id is now `fun.ledge.app` and the scheme `ledge`. Still old: the proxy URL (shelf-proxy.vercel.app), the repo (Techkeyy/shelf) and the folder (Desktop/shelf); the owner decides on those.
+> - CI is green on Linux. The designed APK (55b621a) was installed and renders correctly in dark mode.
+> - **Found on device:** MWA connect fails with Battery saver on. The power-save firewall gives the backgrounded app REJECT_ALL, so loopback to the wallet's websocket times out. The owner requires it to work with Battery saver on. **Fix:** local Expo module `app/modules/wallet-keepalive` holds a dataSync foreground service for each wallet round-trip, via `useLedgeWallet`. Unproven until a device test.
+> - The owner's Phantom holds ~$0.69. Kill test needs ~$3 plus ~0.02 SOL.
+> - Blocked on the owner: Gemini key, Coingecko Analyst key (**12 Dec 23:59 UTC**), wallet funding.
 
 Any director taking over: read this file top to bottom. Then read
 `Desktop/skill/master director skill.txt` (the standard) and
@@ -120,6 +120,9 @@ proxy/ Vercel serverless (Node/TS). The only place keys live.
 - 2026-12-07: Reference price from Yahoo (keyless) instead of Finnhub (one fewer key).
 - 2026-12-07: Practice mode on devnet (memo) so judges can sign without money. The real outcome is mainnet only.
 - 2026-12-07: Global `npx skills add` was blocked by the permission classifier. The project already ships the Solana Mobile skills in `app/.claude/skills` (solana-mobile, solana-mobile-wallet, seeker-genesis-token, publishing…). Builders must read those.
+
+- 2026-12-08: Renamed to **Ledge** (owner). User-facing copy, the app id, the scheme, identifiers and folders under app/ are all renamed. The proxy URL is kept until the owner chooses whether to redeploy it under a new name.
+- 2026-12-08: Wallet requests must work with Battery saver on (owner). Fix: a foreground-service keep-alive around every MWA call, not a request to exempt the app from battery optimisation.
 
 ## 8. Builder orders log
 

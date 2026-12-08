@@ -1,6 +1,6 @@
 import { createMMKV } from 'react-native-mmkv'
 
-const storage = createMMKV({ id: 'shelf' })
+const storage = createMMKV({ id: 'ledge' })
 
 export interface Purchase {
   date: string

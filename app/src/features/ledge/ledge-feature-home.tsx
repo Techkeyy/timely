@@ -1,11 +1,12 @@
+import { useLedgeWallet } from '@/features/wallet/data-access/use-ledge-wallet'
 import { useFocusEffect, useRouter } from 'expo-router'
-import { useMobileWallet, type SolanaClusterId } from '@wallet-ui/react-native-kit'
+import { type SolanaClusterId } from '@wallet-ui/react-native-kit'
 import { useCallback, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { useAppCluster } from '@/features/cluster/data-access/cluster-provider'
-import { solscanToken, solscanTx } from '@/features/shelf/config'
-import { ShelfFeatureOnboarding } from '@/features/shelf/shelf-feature-onboarding'
-import { getOnboarding, getPurchases, type Purchase } from '@/features/shelf/storage'
+import { solscanToken, solscanTx } from '@/features/ledge/config'
+import { LedgeFeatureOnboarding } from '@/features/ledge/ledge-feature-onboarding'
+import { getOnboarding, getPurchases, type Purchase } from '@/features/ledge/storage'
 import {
   Action,
   CoinGeckoAttribution,
@@ -16,21 +17,21 @@ import {
   Spinner,
   Txt,
   usd,
-} from '@/features/shelf/ui'
-import { useHoldings } from '@/features/shelf/use-holdings'
+} from '@/features/ledge/ui'
+import { useHoldings } from '@/features/ledge/use-holdings'
 import { ShellUiPage } from '@/features/shell/ui/shell-ui-page'
 import { WalletFeatureAccount } from '@/features/wallet/wallet-feature-account'
 import { WalletUiConnectButton } from '@/features/wallet/ui/wallet-ui-connect-button'
 
-export function ShelfFeatureHome() {
+export function LedgeFeatureHome() {
   const [onboarding, setOnboardingState] = useState(getOnboarding)
-  if (!onboarding) return <ShelfFeatureOnboarding onDone={() => setOnboardingState(getOnboarding())} />
+  if (!onboarding) return <LedgeFeatureOnboarding onDone={() => setOnboardingState(getOnboarding())} />
   return <Home practiceOnly={onboarding === 'practice'} />
 }
 
 function Home({ practiceOnly }: { practiceOnly: boolean }) {
   const router = useRouter()
-  const { account, connect, disconnect } = useMobileWallet()
+  const { account, connect, disconnect } = useLedgeWallet()
   const { cluster, setCluster } = useAppCluster()
   const practice = cluster.id !== 'solana:mainnet'
   const holdings = useHoldings(account?.address)
@@ -83,10 +84,10 @@ function Home({ practiceOnly }: { practiceOnly: boolean }) {
           <>
             <Txt accessibilityRole="header" role="display">
               {account && !holdings.data
-                ? 'Your shelf'
+                ? 'Your ledge'
                 : account
-                  ? 'Nothing on your shelf yet.'
-                  : 'Your shelf is empty.'}
+                  ? 'Nothing on your ledge yet.'
+                  : 'Your ledge is empty.'}
             </Txt>
             <Txt role="muted">
               {account && !holdings.data
@@ -94,7 +95,7 @@ function Home({ practiceOnly }: { practiceOnly: boolean }) {
                   ? 'Your wallet could not be read just now.'
                   : 'Reading your wallet…'
                 : account
-                  ? 'Photograph a receipt and Shelf will suggest a first basket from the companies behind it.'
+                  ? 'Photograph a receipt and Ledge will suggest a first basket from the companies behind it.'
                   : 'Connect a wallet to see your xStocks, or photograph a receipt to start a basket.'}
             </Txt>
           </>
