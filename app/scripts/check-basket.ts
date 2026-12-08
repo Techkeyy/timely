@@ -3,7 +3,7 @@
 import { getCompiledTransactionMessageDecoder } from '@solana/kit'
 import { decodeSwapTransaction } from '../src/features/ledge/decode-swap-transaction'
 
-const PROXY = process.env.EXPO_PUBLIC_PROXY_URL ?? 'https://shelf-proxy.vercel.app'
+const PROXY = process.env.EXPO_PUBLIC_PROXY_URL ?? 'https://ledge-proxy.vercel.app'
 const OWNER = '9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM'
 const USDC = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'
 

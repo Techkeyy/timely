@@ -35,7 +35,7 @@ jobs:
       run:
         working-directory: app
     env:
-      EXPO_PUBLIC_PROXY_URL: https://shelf-proxy.vercel.app
+      EXPO_PUBLIC_PROXY_URL: https://ledge-proxy.vercel.app
     steps:
       - name: Free runner disk (native RN build needs ~30 GB)
         working-directory: /

@@ -1,5 +1,5 @@
 {
-  "name": "shelf-proxy",
+  "name": "ledge-proxy",
   "private": true,
   "engines": {
     "node": ">=20"

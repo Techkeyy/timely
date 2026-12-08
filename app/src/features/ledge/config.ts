@@ -1,4 +1,4 @@
-export const PROXY_URL = (process.env.EXPO_PUBLIC_PROXY_URL ?? 'https://shelf-proxy.vercel.app').replace(/\/$/, '')
+export const PROXY_URL = (process.env.EXPO_PUBLIC_PROXY_URL ?? 'https://ledge-proxy.vercel.app').replace(/\/$/, '')
 
 export const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'
 export const USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'

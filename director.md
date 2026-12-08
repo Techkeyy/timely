@@ -1,7 +1,7 @@
 # Ledge (formerly Shelf): director.md
 
 > **STATUS (2026-12-08, Phase 3): BUILDING. The app runs on the owner's phone (Galaxy S10+, Android 12, Phantom 26.44); the core buy is not yet proven.**
-> - **Renamed Shelf → Ledge** (owner, 2026-12-08). The app id is now `fun.ledge.app` and the scheme `ledge`. Still old: the proxy URL (shelf-proxy.vercel.app), the repo (Techkeyy/shelf) and the folder (Desktop/shelf); the owner decides on those.
+> - **Renamed Shelf → Ledge** (owner, 2026-12-08). App id `fun.ledge.app`, scheme `ledge`. Proxy now at **https://ledge-proxy.vercel.app** (new Vercel project; old shelf-proxy is still up for old APKs and can be deleted later). Repo **Techkeyy/ledge** (GitHub redirects the old name). Only the local folder is still Desktop/shelf.
 > - CI is green on Linux. The designed APK (55b621a) was installed and renders correctly in dark mode.
 > - **Found on device:** MWA connect fails with Battery saver on. The power-save firewall gives the backgrounded app REJECT_ALL, so loopback to the wallet's websocket times out. The owner requires it to work with Battery saver on. **Fix:** local Expo module `app/modules/wallet-keepalive` holds a dataSync foreground service for each wallet round-trip, via `useLedgeWallet`. Unproven until a device test.
 > - The owner's Phantom holds ~$0.69. Kill test needs ~$3 plus ~0.02 SOL.
@@ -148,11 +148,11 @@ proxy/ Vercel serverless (Node/TS). The only place keys live.
   - Bundled ninja 1.10 in SDK cmake 3.22 has no long-path support, and the native object paths exceed 260 characters (reanimated, then gesture-handler codegen, even from `C:\s`).
   - A full build takes over 75 minutes on 4 cores.
   - The VPS (1 core / 1 GB) is too small.
-  - **Decision:** APKs are built by GitHub Actions on Linux (`.github/workflows/ci.yml`: proxy tests + arm64 release and dev-client APKs, named with the commit). Repo `Techkeyy/shelf` is private until the freeze checks.
+  - **Decision:** APKs are built by GitHub Actions on Linux (`.github/workflows/ci.yml`: proxy tests + arm64 release and dev-client APKs, named with the commit). Repo `Techkeyy/ledge` is private until the freeze checks.
   - Also bumped RN to 0.88.1 (`expo install --fix`) so prebuilt expo-modules libs are used.
 - 2026-12-07 **Director**:
   - Proxy ESM fix (`type: module`, `.js` imports). Root cause: FUNCTION_INVOCATION_FAILED on Vercel.
-  - Deployed **https://shelf-proxy.vercel.app** with owner approval.
+  - Deployed **https://ledge-proxy.vercel.app** with owner approval.
   - Live verify: universe 107; AAPLx ok, premium 0.10%; KOx thin; identify returns 503 until the Gemini key is set.
 - 2026-12-07 **B3 app vertical slice**: onboarding/region, Your shelf (chain holdings, scaled UI amounts), camera → identify → basket verdict → one-session MWA `signAndSendTransactions` → confirmations, and devnet practice memo. **Result (director-verified at component level):**
   - tsc and lint clean; `expo export` OK.
