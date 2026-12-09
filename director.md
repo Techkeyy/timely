@@ -145,6 +145,7 @@ proxy/ Vercel serverless (Node/TS). The only place keys live.
 
 - 2026-12-08: Renamed to **Ledge** (owner). User-facing copy, the app id, the scheme, identifiers and folders under app/ are all renamed. The proxy URL is kept until the owner chooses whether to redeploy it under a new name.
 - 2026-12-09: Plan after the kill test: (1) history page (invested, value, real 30-day CoinGecko price line labelled as market history; no seeded data); (2) receipt round-up as a **spare-change tally against the user's own wallet**, bought at about $2, with conversion via CoinGecko exchange rates; (3) share card (listed names only). Weekly notification skipped (it would need invented numbers). Deadline confirmed 15 Dec 23:59 UTC; the Analyst key form is due 12 Dec.
+- 2026-12-09: **Hodl Mode spike: 4/5, no switch; finish Ledge.** Branch `spike/hodl` (a4abf2b) is parked, not merged. Passed: lock within 1 s (5/5, 71–399 ms), threshold unlock within one poll, permission-free demo card, fail-open on stale data. **Failed: screen-off polling.** With Battery saver on and the phone unplugged, polls stopped from 22:46 to 23:00, a 14-minute gap in the proxy log against a 3-minute limit. Full write-up in skill/idea-research/coingecko-seeker-run2-idea-research.md §6.
 - 2026-12-08: Wallet requests must work with Battery saver on (owner). Fix: a foreground-service keep-alive around every MWA call, not a request to exempt the app from battery optimisation.
 
 ## 8. Builder orders log
