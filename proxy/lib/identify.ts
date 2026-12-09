@@ -65,20 +65,38 @@ const PROMPTS = {
 export async function identifyWithGemini(imageBase64: string, mimeType: string, kind: 'receipt' | 'product'): Promise<RawItem[]> {
   const key = process.env.GEMINI_API_KEY
   if (!key) throw new HttpError(503, 'vision_unavailable', 'GEMINI_API_KEY is not configured')
-  const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite'
   const prompt = `${PROMPTS[kind]} For each item give its brand and the ULTIMATE publicly traded parent company (the top-level listed company that owns the brand) and that company's US ticker (the ticker an American broker would use). Return parentTicker null and parentCompany "" if the brand is privately held, a store/private-label brand, or you are not sure. Never guess a ticker. Do not list the same product twice.`
-  const res = await fetchJson<{ candidates?: { content?: { parts?: { text?: string }[] } }[] }>(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-    {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: imageBase64 } }] }],
-        generationConfig: { responseMimeType: 'application/json', responseJsonSchema: SCHEMA, temperature: 0 },
-      }),
-    },
-    1,
-  )
+  // Low thinking: this is lookup, not reasoning, and default thinking made a receipt take 40-70 s.
+  // Gemini 3 also advises against temperature 0 (it can loop), so the default temperature is kept.
+  const level = process.env.GEMINI_THINKING || 'low'
+  const call = (thinking: boolean) =>
+    fetchJson<{ candidates?: { content?: { parts?: { text?: string }[] } }[] }>(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: mimeType, data: imageBase64 } }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            responseJsonSchema: SCHEMA,
+            ...(thinking ? { thinkingConfig: { thinkingLevel: level } } : {}),
+          },
+        }),
+      },
+      1,
+    )
+  const started = Date.now()
+  let res
+  try {
+    res = await call(true)
+  } catch (e) {
+    // A model that rejects thinkingLevel answers 400; retry once without it rather than fail the scan.
+    if (!(e instanceof HttpError) || !/returned 400/.test(e.message)) throw e
+    res = await call(false)
+  }
+  console.log(`identify ${kind} via ${model} in ${Date.now() - started} ms`)
   const text = res.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('')
   if (!text) throw new HttpError(502, 'vision_empty', 'Gemini returned no content')
   try {
