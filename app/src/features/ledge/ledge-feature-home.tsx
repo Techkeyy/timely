@@ -112,6 +112,7 @@ function Home({ practiceOnly }: { practiceOnly: boolean }) {
           onPress={() => router.push({ params: { kind: 'product' }, pathname: '/scan' })}
           variant="secondary"
         />
+        <Action label="Hodl Mode spike" onPress={() => router.push('/hodl')} variant="quiet" />
       </View>
 
       {account ? (

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="hodl_accessibility_label">Ledge Hodl Mode</string>
+  <string name="hodl_accessibility_description">Hodl Mode watches which app you open so it can ask you to pause before trading apps.</string>
+</resources>

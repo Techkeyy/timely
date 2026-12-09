@@ -1,0 +1,50 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+  <uses-permission android:name="android.permission.WAKE_LOCK" />
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+  <!-- Package visibility (Android 11+) so the spike can show which locked apps are installed and their labels. -->
+  <queries>
+    <package android:name="app.phantom" />
+    <package android:name="com.solflare.mobile" />
+    <package android:name="ag.jup.mobile" />
+    <package android:name="ag.jup.jupiter.android" />
+    <package android:name="com.dexscreener" />
+    <package android:name="com.dexscreener.android" />
+    <package android:name="org.telegram.messenger" />
+  </queries>
+
+  <application>
+    <service
+      android:name="ledgeapp.hodl.HodlAccessibilityService"
+      android:exported="true"
+      android:label="@string/hodl_accessibility_label"
+      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+      <intent-filter>
+        <action android:name="android.accessibilityservice.AccessibilityService" />
+      </intent-filter>
+      <meta-data
+        android:name="android.accessibilityservice"
+        android:resource="@xml/hodl_accessibility" />
+    </service>
+
+    <service
+      android:name="ledgeapp.hodl.HodlWatcherService"
+      android:exported="false"
+      android:foregroundServiceType="specialUse">
+      <property
+        android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+        android:value="Watches the user's token prices to decide when to lift a self-imposed app lock" />
+    </service>
+
+    <activity
+      android:name="ledgeapp.hodl.HodlLockActivity"
+      android:exported="false"
+      android:excludeFromRecents="true"
+      android:launchMode="singleTask"
+      android:taskAffinity="ledgeapp.hodl.lock"
+      android:theme="@android:style/Theme.Material.NoActionBar" />
+  </application>
+</manifest>
