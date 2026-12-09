@@ -10,7 +10,8 @@ import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/c
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 
-const identity: AppIdentity = { name: 'Ledge', uri: 'app://app' }
+// Verified by https://getledge.vercel.app/.well-known/assetlinks.json (package + signing cert).
+const identity: AppIdentity = { icon: 'icon.png', name: 'Ledge', uri: 'https://getledge.vercel.app' }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 

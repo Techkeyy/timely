@@ -3,7 +3,8 @@
 > **STATUS (2026-12-08, Phase 3): BUILDING. The app runs on the owner's phone (Galaxy S10+, Android 12, Phantom 26.44); the core buy is not yet proven.**
 > - **Renamed Shelf → Ledge** (owner, 2026-12-08). App id `fun.ledge.app`, scheme `ledge`. Proxy now at **https://ledge-proxy.vercel.app** (new Vercel project; old shelf-proxy is still up for old APKs and can be deleted later). Repo **Techkeyy/ledge** (GitHub redirects the old name). Only the local folder is still Desktop/shelf.
 > - CI is green on Linux. The designed APK (55b621a) was installed and renders correctly in dark mode.
-> - **Found on device:** MWA connect fails with Battery saver on. The power-save firewall gives the backgrounded app REJECT_ALL, so loopback to the wallet's websocket times out. The owner requires it to work with Battery saver on. **Fix:** local Expo module `app/modules/wallet-keepalive` holds a dataSync foreground service for each wallet round-trip, via `useLedgeWallet`. Unproven until a device test.
+> - **Battery saver: PROVEN on device 2026-12-09.** With low_power=1, Ledge 8629069 connected to Phantom (authorize ok, account eMMEh8…G54obK shown). The keep-alive foreground service works.
+> - **Wallet identity:** Phantom showed 'app' plus a red 'could not be verified' banner with uri app://app. Fix: identity uri `https://getledge.vercel.app` plus icon, verified by `/.well-known/assetlinks.json` (package fun.ledge.app, cert FA:C6:…:3B:9C, the template debug key). Static site in `site/` (Vercel project ledge-app, domain getledge.vercel.app). **When the release keystore lands, update the fingerprint.** Banner gone? unproven until the next build.
 > - The owner's Phantom holds ~$0.69. Kill test needs ~$3 plus ~0.02 SOL.
 > - Blocked on the owner: Gemini key, Coingecko Analyst key (**12 Dec 23:59 UTC**), wallet funding.
 
