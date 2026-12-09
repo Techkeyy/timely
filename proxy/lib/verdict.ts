@@ -47,9 +47,33 @@ export function parseControls(extensions: { extension: string; state?: Record<st
 // ---- upstream fetches ----
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'
 
+// The public pool feed (GeckoTerminal) rate-limits hard: a 7-name basket fired 7 parallel calls
+// and got 429s, which read as "no pool". Pool depth does not need 60 s freshness, so: a longer
+// cache, calls spaced out one at a time, and the last good answer (up to 30 min) if a refresh fails.
+const POOLS_TTL_MS = 5 * 60_000
+const LAST_GOOD_MS = 30 * 60_000
+const lastGoodPools = new Map<string, { at: number; value: ReturnType<typeof pickTopPool> }>()
+let onchainQueue: Promise<unknown> = Promise.resolve()
+function spaced<T>(task: () => Promise<T>): Promise<T> {
+  const run = onchainQueue.then(task, task)
+  onchainQueue = run.then(
+    () => new Promise((r) => setTimeout(r, 250)),
+    () => new Promise((r) => setTimeout(r, 250)),
+  )
+  return run
+}
+
 async function fetchPools(mint: string) {
-  const r = await cached(`pools:${mint}`, DATA_TTL_MS, () => onchain<{ data: Pool[] }>(`/networks/solana/tokens/${mint}/pools`))
-  return pickTopPool(r.data)
+  try {
+    const r = await cached(`pools:${mint}`, POOLS_TTL_MS, () => spaced(() => onchain<{ data: Pool[] }>(`/networks/solana/tokens/${mint}/pools`)))
+    const value = pickTopPool(r.data)
+    lastGoodPools.set(mint, { at: Date.now(), value })
+    return value
+  } catch (e) {
+    const good = lastGoodPools.get(mint)
+    if (good && Date.now() - good.at < LAST_GOOD_MS) return good.value
+    throw e
+  }
 }
 
 async function fetchChart(id: string) {
@@ -94,8 +118,8 @@ export async function computeVerdict(coin: UniverseCoin): Promise<Verdict> {
   const solana = pools.status === 'fulfilled' ? pools.value : { topPoolAddress: null, topPoolDex: null, liquidityUsd: null, volume24hUsd: null }
   const reference = ref.status === 'fulfilled' ? ref.value : null
   const rule = verdictRule(solana.liquidityUsd, solana.volume24hUsd)
-  const reasons = [...rule.reasons]
-  if (pools.status === 'rejected') reasons.push(`Liquidity data unavailable: ${pools.reason?.detail ?? pools.reason}`)
+  // A failed lookup is not "no pool": still refused (fail closed), but say what actually happened.
+  const reasons = pools.status === 'rejected' ? ['Liquidity could not be checked right now. Try again in a minute.'] : [...rule.reasons]
   if (controls.status === 'rejected') reasons.push('Issuer controls could not be read from the chain')
   const move = weekendMove(chart.status === 'fulfilled' ? chart.value : [], now)
   return {

@@ -8,6 +8,14 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": [{ "host": "getledge.vercel.app", "pathPrefix": "/open", "scheme": "https" }]
+        }
+      ],
       "package": "fun.ledge.app",
       "predictiveBackGestureEnabled": false
     },
