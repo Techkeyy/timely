@@ -5,7 +5,9 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
+import android.content.BroadcastReceiver
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
@@ -24,6 +26,20 @@ import java.util.concurrent.TimeUnit
 class HodlWatcherService : Service() {
   private var executor: ScheduledExecutorService? = null
   private var wakeLock: PowerManager.WakeLock? = null
+  private var lastWakeCheckAt = 0L
+
+  // Doze can freeze the 120 s schedule while the screen is off. The moment the user wakes the
+  // phone, check again so the data is fresh before they reach a locked app.
+  private val wakeReceiver =
+    object : BroadcastReceiver() {
+      override fun onReceive(context: Context?, intent: Intent?) {
+        val now = System.currentTimeMillis()
+        if (now - lastWakeCheckAt < 20_000) return
+        lastWakeCheckAt = now
+        HodlStore.log(this@HodlWatcherService, "wake_check", intent?.action?.substringAfterLast('.') ?: "")
+        executor?.execute { runCheck() }
+      }
+    }
 
   override fun onBind(intent: Intent?): IBinder? = null
 
@@ -31,6 +47,12 @@ class HodlWatcherService : Service() {
     super.onCreate()
     running = true
     HodlStore.log(this, "watcher_start")
+    val filter = IntentFilter().apply {
+      addAction(Intent.ACTION_SCREEN_ON)
+      addAction(Intent.ACTION_USER_PRESENT)
+    }
+    if (Build.VERSION.SDK_INT >= 33) registerReceiver(wakeReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+    else registerReceiver(wakeReceiver, filter)
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -75,6 +97,10 @@ class HodlWatcherService : Service() {
   }
 
   override fun onDestroy() {
+    try {
+      unregisterReceiver(wakeReceiver)
+    } catch (ignored: Throwable) {
+    }
     executor?.shutdownNow()
     executor = null
     try {

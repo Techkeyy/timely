@@ -15,13 +15,13 @@ object HodlChecker {
   private const val ALERT_NOTIFICATION_ID = 4109
 
   @Synchronized
-  fun check(context: Context): Boolean {
+  fun check(context: Context, timeoutMs: Int = 8_000): Boolean {
     val c = context.applicationContext
     var conn: HttpURLConnection? = null
     return try {
       conn = URL(PRICE_URL + System.currentTimeMillis()).openConnection() as HttpURLConnection
-      conn.connectTimeout = 15_000
-      conn.readTimeout = 15_000
+      conn.connectTimeout = timeoutMs
+      conn.readTimeout = timeoutMs
       conn.requestMethod = "GET"
       conn.useCaches = false
       val code = conn.responseCode

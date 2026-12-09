@@ -14,6 +14,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import java.util.Locale
 
 /** Plain native lock card (no React Native) so it can appear within a second of the locked app. */
@@ -22,14 +23,25 @@ class HodlLockActivity : Activity() {
   private var pkg: String = ""
   private var detectedAt = 0L
   private var shownLogged = false
+  private var verifying = false
+  private var verifyToken = 0
+
+  // If the fresh check can't finish in 4 s, step aside: never trap the user.
+  private val verifyDeadline = Runnable {
+    if (verifying) {
+      verifyToken++
+      verifying = false
+      failOpen("verify_timeout")
+    }
+  }
 
   private val staleWatch =
     object : Runnable {
       override fun run() {
         // Never trap the user: if the watcher goes quiet while the card is up, step aside.
         if (!isDemo() && HodlStore.isStale(this@HodlLockActivity)) {
-          HodlStore.log(this@HodlLockActivity, "failopen", "pkg=$pkg src=card_open")
-          finish()
+          verify("card_open")
+          handler.postDelayed(this, 30_000)
           return
         }
         render()
@@ -41,8 +53,7 @@ class HodlLockActivity : Activity() {
     super.onCreate(savedInstanceState)
     readIntent(intent)
     if (!isDemo() && HodlStore.isStale(this)) {
-      HodlStore.log(this, "failopen", "pkg=$pkg src=card_create")
-      finish()
+      verify("card_create")
       return
     }
     render()
@@ -54,8 +65,7 @@ class HodlLockActivity : Activity() {
     readIntent(intent)
     shownLogged = false
     if (!isDemo() && HodlStore.isStale(this)) {
-      HodlStore.log(this, "failopen", "pkg=$pkg src=card_new_intent")
-      finish()
+      verify("card_new_intent")
       return
     }
     render()
@@ -70,6 +80,68 @@ class HodlLockActivity : Activity() {
     }
     handler.removeCallbacks(staleWatch)
     handler.postDelayed(staleWatch, 30_000)
+  }
+
+  /** Data is stale (Doze froze the watcher): fetch a fresh price now, then decide. */
+  private fun verify(src: String) {
+    if (verifying) return
+    verifying = true
+    val token = ++verifyToken
+    val started = System.currentTimeMillis()
+    HodlStore.log(this, "verify_start", "pkg=$pkg src=$src")
+    renderChecking()
+    handler.removeCallbacks(verifyDeadline)
+    handler.postDelayed(verifyDeadline, 4_000)
+    val app = applicationContext
+    Thread {
+      val ok = try { HodlChecker.check(app, 3_000) } catch (e: Throwable) { false }
+      handler.post { onVerified(token, ok, started) }
+    }.start()
+  }
+
+  private fun onVerified(token: Int, ok: Boolean, started: Long) {
+    if (token != verifyToken || isFinishing || isDestroyed) return
+    verifying = false
+    handler.removeCallbacks(verifyDeadline)
+    val now = System.currentTimeMillis()
+    val ms = now - started
+    if (!ok || HodlStore.isStale(this, now)) {
+      failOpen("verify_fail")
+      return
+    }
+    if (now <= HodlStore.unlockedUntil(this)) {
+      // The fresh price crossed the threshold: the apps are unlocked, let this one through.
+      HodlStore.log(this, "verify_unlocked", "pkg=$pkg ms=$ms")
+      finish()
+      return
+    }
+    HodlStore.log(this, "verify_ok", "pkg=$pkg ms=$ms")
+    render()
+  }
+
+  private fun failOpen(reason: String) {
+    HodlStore.log(this, "failopen", "pkg=$pkg src=$reason")
+    try {
+      Toast.makeText(applicationContext, "Hodl Mode couldn't check your bag — opening", Toast.LENGTH_SHORT).show()
+    } catch (ignored: Throwable) {
+    }
+    finish()
+  }
+
+  private fun renderChecking() {
+    val fg = Color.parseColor("#F4EFE6")
+    val muted = Color.parseColor("#A8A39A")
+    val root =
+      LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_VERTICAL
+        setBackgroundColor(Color.parseColor("#111111"))
+        setPadding(dp(28), dp(48), dp(28), dp(48))
+      }
+    root.addView(text("Pause.", 44f, fg, bold = true))
+    root.addView(text("You opened ${appLabel()}.", 20f, fg))
+    root.addView(text("Checking your bag…", 18f, muted))
+    setContentView(root)
   }
 
   override fun onPause() {
@@ -188,6 +260,7 @@ class HodlLockActivity : Activity() {
   companion object {
     const val EXTRA_PKG = "pkg"
     const val EXTRA_DETECTED_AT = "detectedAt"
+    const val EXTRA_STALE_AT_DETECT = "staleAtDetect"
 
     val KNOWN_LABELS =
       mapOf(
