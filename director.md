@@ -83,7 +83,15 @@ Run on mainnet, on the owner's phone (Galaxy S10+, Phantom), through the app and
   - **Structural cause → the idea changes:** Jupiter cannot route; the tokens cannot land in a user wallet; Phantom will not sign a batch.
   - **Bug in our code:** fix it, then re-run A and B from zero. Earlier passes do not carry over.
 - **Evidence to record:** signatures, a Solscan link for each, the balance before and after, and the time from approval to confirmed.
-- **Results:** (pending)
+- **Results:**
+  - **A1: PASS (2026-12-09 07:44 UTC).** Sprite scan → KOx (THIN, $76k), $1. Tx `3kP5KD87hb7TjaxnLTivmbUTKeBDkNe7mmqw89pbDh9PLZV2R2bFMVHHR6R6cgyLKHR3FK4sEBt8Fq9Cyv7e1jfs`, err null.
+    - Only signer: `eMMEh84r6rodPg3QNKfUX8dhi34Swd1kChsrDG54obK`.
+    - KOx 0 → 0.01004856.
+    - Approve 07:44:32 → block 07:44:38 (~6 s).
+    - **Deviation:** the input was SOL, not USDC. The wallet held 0.52 USDC, below $1, so the app fell back to SOL by design.
+    - Noted: a first sign session (07:44:15) ended with no tx (cause: ask owner).
+    - Phantom declines `reauthorize` for an unverified identity, so every buy needs a fresh Connect.
+  - A2: pending. B: pending.
 
 **Eligibility note:** the owner states Nigeria is not restricted for xStocks (2026-12-09). Owner's call; the director could not verify it (Kraken pages unreachable). Even so, the demo does not lead with naira receipts.
 
