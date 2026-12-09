@@ -74,6 +74,19 @@ Language rules:
 - Never write "fair price" without the reference price shown.
 - Never write "first ever". Prior art (SnapTicker, Shotcall, Stock FindAR) does camera → ticker. The new part is the Coingecko verdict plus a self-custodial basket.
 
+## 3b. PRE-REGISTERED KILL TEST (written 2026-12-09, before any run)
+
+Run on mainnet, on the owner's phone (Galaxy S10+, Phantom), through the app and MWA, with Battery saver ON.
+- **Test A:** one USDC → xStock swap (a product scan, one line, about $1). PASS = the swap is confirmed AND the xStock token balance in the wallet rises within 60 s of the approval. It must PASS **twice in a row** (A1, A2).
+- **Test B:** a basket of 2–3 companies (about $1 each) in **one** Phantom approval. PASS = every line confirmed AND every token balance rises within 60 s.
+- **Fail rule:** two failures in a row = FAIL, recorded as FAIL.
+  - **Structural cause → the idea changes:** Jupiter cannot route; the tokens cannot land in a user wallet; Phantom will not sign a batch.
+  - **Bug in our code:** fix it, then re-run A and B from zero. Earlier passes do not carry over.
+- **Evidence to record:** signatures, a Solscan link for each, the balance before and after, and the time from approval to confirmed.
+- **Results:** (pending)
+
+**Eligibility note:** the owner states Nigeria is not restricted for xStocks (2026-12-09). Owner's call; the director could not verify it (Kraken pages unreachable). Even so, the demo does not lead with naira receipts.
+
 ## 4. Architecture (keep it this small)
 
 ```
@@ -123,6 +136,7 @@ proxy/ Vercel serverless (Node/TS). The only place keys live.
 - 2026-12-07: Global `npx skills add` was blocked by the permission classifier. The project already ships the Solana Mobile skills in `app/.claude/skills` (solana-mobile, solana-mobile-wallet, seeker-genesis-token, publishing…). Builders must read those.
 
 - 2026-12-08: Renamed to **Ledge** (owner). User-facing copy, the app id, the scheme, identifiers and folders under app/ are all renamed. The proxy URL is kept until the owner chooses whether to redeploy it under a new name.
+- 2026-12-09: Plan after the kill test: (1) history page (invested, value, real 30-day CoinGecko price line labelled as market history; no seeded data); (2) receipt round-up as a **spare-change tally against the user's own wallet**, bought at about $2, with conversion via CoinGecko exchange rates; (3) share card (listed names only). Weekly notification skipped (it would need invented numbers). Deadline confirmed 15 Dec 23:59 UTC; the Analyst key form is due 12 Dec.
 - 2026-12-08: Wallet requests must work with Battery saver on (owner). Fix: a foreground-service keep-alive around every MWA call, not a request to exempt the app from battery optimisation.
 
 ## 8. Builder orders log
