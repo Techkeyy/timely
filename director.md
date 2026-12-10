@@ -1,16 +1,14 @@
-# Ledge (formerly Shelf): director.md
+# Timely (pivoted from Ledge on 2026-12-10): director.md
 
-> **STATUS (2026-12-08, Phase 3): BUILDING. The app runs on the owner's phone (Galaxy S10+, Android 12, Phantom 26.44); the core buy is not yet proven.**
-> - **Renamed Shelf → Ledge** (owner, 2026-12-08). App id `fun.ledge.app`, scheme `ledge`. Proxy now at **https://ledge-proxy.vercel.app** (new Vercel project; old shelf-proxy is still up for old APKs and can be deleted later). Repo **Techkeyy/ledge** (GitHub redirects the old name). Only the local folder is still Desktop/shelf.
-> - CI is green on Linux. The designed APK (55b621a) was installed and renders correctly in dark mode.
-> - **Battery saver: PROVEN on device 2026-12-09.** With low_power=1, Ledge 8629069 connected to Phantom (authorize ok, account eMMEh8…G54obK shown). The keep-alive foreground service works.
-> - **Wallet identity:** Phantom showed 'app' plus a red 'could not be verified' banner with uri app://app. Fix: identity uri `https://getledge.vercel.app` plus icon, verified by `/.well-known/assetlinks.json` (package fun.ledge.app, cert FA:C6:…:3B:9C, the template debug key). Static site in `site/` (Vercel project ledge-app, domain getledge.vercel.app). **When the release keystore lands, update the fingerprint.** Banner gone? unproven until the next build.
-> - The owner's Phantom holds ~$0.69. Kill test needs ~$3 plus ~0.02 SOL.
-> - Blocked on the owner: Gemini key, Coingecko Analyst key (**12 Dec 23:59 UTC**), wallet funding.
+> **STATUS (2026-12-10): BUILDING Timely. Deadline 15 Dec 23:59 UTC; aim to submit by 15 Dec 18:00 UTC.**
+> - The spike (lock card, foreground watcher, wake check, fail-open) is merged to main and proven on the owner's phone (Galaxy S10+, Android 12, Battery saver on): lock in 71–399 ms, screen-off retest passed.
+> - Ledge (receipt → xStock basket) is parked at tag `ledge-parked`. Its kill test A1 passed. Its design, proxy endpoints and history are kept below for reference.
+> - Repo Techkeyy/ledge (private until the freeze checks). Proxy https://ledge-proxy.vercel.app. CI builds the APKs.
+> - Blocked on the owner: Coingecko Analyst key (form closes **12 Dec 23:59 UTC**).
 
 Any director taking over: read this file top to bottom. Then read
 `Desktop/skill/master director skill.txt` (the standard) and
-`Desktop/skill/idea-research/coingecko-seeker-longtail-idea-research.md` (why this idea, rivals, odds).
+`Desktop/skill/idea-research/coingecko-seeker-run2-idea-research.md` (why Timely, rivals, the spike).
 
 ## 1. Hackathon facts (gates)
 
@@ -31,101 +29,77 @@ Any director taking over: read this file top to bottom. Then read
 - **Not considered:** wrapped web apps; a wallet flow that fails from the APK; claimed integrations not in the code; a template reskin; a leaked key; one project in two tracks (Seeker only, NOT Consumer).
 - **Judging** (unweighted): usefulness ("would someone use it next week?"), Coingecko data at work, execution (judges install the APK and run connect and sign), Solana integration, design and a 3-minute demo. Track lens: only makes sense on a phone. Bonus: SKR, Seeker Genesis Token, dApp Store-ready.
 
-## 2. Product promise
+## 2. Product promise (Timely)
 
-- **PRODUCT:** Shelf.
-- **ONE-LINER:** *Own what you already buy. Snap your receipt (or any product), and Shelf turns your shopping into a basket of the companies behind it, as tokenized stocks on Solana, checked for liquidity by Coingecko.*
-- **INTENDED USER:** a non-US crypto holder with USDC or SOL in a Solana wallet on Android. They want US-stock exposure but don't know where to start, and they already shop at brands owned by public companies.
-- **CORE PROBLEM:**
-  - "Which stock?" paralysis.
-  - Tokenized stocks are hard to find (131 names, several issuers).
-  - Many are too thin to buy safely, and the swap UI happily quotes a pool with $21/day of volume.
+- **PRODUCT:** Timely.
+- **ONE-LINER:** *Timely keeps your trading apps closed while your bag is quiet. It watches your Solana holdings with CoinGecko prices, and Phantom, Jupiter and DEX Screener open straight away only when the market actually moves, so opening them is a deliberate choice.*
+- **INTENDED USER:** a Solana holder on an Android phone (Seeker first) who opens wallet and chart apps dozens of times a day out of habit. Each open is a chance to overtrade, panic-sell or ape.
+- **CORE PROBLEM:** price-checking is compulsive. Generic app blockers (Digital Wellbeing, one sec, Opal) lock by time and know nothing about the market. Nothing locks by "has anything happened?".
 - **REAL USER JOURNEY (primary acceptance test):**
-  1. Open Shelf, then see the region and disclosure screen once.
-  2. Connect wallet (MWA).
-  3. Photograph a receipt (or a product).
-  4. Shelf lists the items → brand → parent company → xStock, or "not tokenized", or "too thin". The user can untick any line.
-  5. Choose an amount (default $1 per company), then see the basket verdict (each name's Solana liquidity, weekend move, premium vs the real share, issuer controls).
-  6. Tap Buy basket → **one wallet session signs every swap** (MWA `signAndSendTransactions`).
-  7. See confirmations with Solscan links → "Your shelf" shows holdings read from the chain, valued by Coingecko.
-  8. Return later → Your shelf shows value and change, and the next receipt adds to it.
-- **FINAL OUTCOME:** the user's own wallet holds mainnet xStock tokens of the companies behind what they bought.
+  1. Open Timely and read one screen on what it does, with a picture of the Pause card.
+  2. Connect wallet (MWA, sign-in). Timely reads the wallet's holdings and values them with CoinGecko.
+  3. Pick the apps to lock. Installed trading apps are detected and pre-ticked.
+  4. Pick a rule: unlock when the bag moves ±X% since lock (presets Calm 10% / Normal 5% / Twitchy 3%), plus an optional daily open window (e.g. 20:00 for 15 min).
+  5. Turn on the lock through a guided permission step. Or "Try it first": a demo card with no permissions.
+  6. Later, open Phantom out of habit → Timely's Pause card within 1 s: bag value, move since lock, CoinGecko 24h movers, and "Nothing to do." Then **Close** (primary), or **Hold to open anyway** (deliberate, 10 min).
+  7. When the bag moves past the rule → a notification ("Your bag moved −6.2%, apps unlocked"). Opening the apps is free for 10 minutes. The card can also offer **Move to USDC**.
+  8. **Move to USDC:** Timely builds Jupiter swaps from the chosen holdings into USDC. The user signs in Phantom through MWA. Confirmed on chain.
+- **FINAL OUTCOME:** a person's habitual opens of trading apps are interrupted unless the market moved, and when they do want out, one signed MWA transaction moves their bag to USDC.
 
-**CORE OUTCOME:** *Shelf is only genuinely working when a person photographs a real receipt or product on an Android phone and ends up holding, in their own wallet, mainnet xStock tokens of the correct parent companies, with every name that is unavailable or too thin refused before they sign.*
+**CORE OUTCOME:** *Timely is genuinely working only when, on a real Android phone, opening a locked trading app shows the Pause card within 1 s with the user's real bag valued by live CoinGecko data, the apps open freely once the bag really moves past the user's rule, and the exit swaps the user's real holdings to USDC through one MWA approval.*
 
-**Practice mode (devnet):** the same flow, but the final step signs a devnet memo transaction recording the basket. It does not buy anything, and it is labelled "Practice: no real purchase". It exists so judges can complete connect and sign without spending money. It is never presented as the product outcome.
+**Demo mode (judges):** "Try it first" shows the real Pause card over a mock Phantom screen, with no accessibility permission and no wallet. It uses live CoinGecko SOL data and is labelled "Demo". It never claims to have locked anything.
 
-## 3. Claim → mechanism → proof ledger
+## 3. Claim → mechanism → proof ledger (Timely)
 
-| # | Claim | Mechanism | Boundary / enforcement | Required proof | Current | Status |
-|---|---|---|---|---|---|---|
-| C1 | Photo → correct parent company | Gemini vision (proxy) returns brand + parent + ticker → **ticker validated against the live Coingecko xStocks list**; the user confirms each line | SOFT (model) + HARD (allow-list: a ticker not in the list is never offered) | Pre-registered test: ≥12/15 real items map correctly or say "not tokenized", with 0 wrong tickers offered | none | OPEN |
-| C2 | Thin names refused before signing | Proxy verdict: Coingecko Solana pool liquidity + 24h volume against a floor; the app cannot add a refused name to the basket, and the proxy refuses to build its swap | HARD at the proxy tx-builder (UI can't bypass) | UBERx-class name refused in the UI, and a direct proxy call also refuses | none | OPEN |
-| C3 | One wallet session buys the basket | Proxy builds one Jupiter v0 tx per name for the user's pubkey; the app sends all through MWA `signAndSendTransactions` | Wallet (user signs) | Mainnet signatures for ≥3 names from one session on a real phone; tokens visible on Solscan | none | OPEN |
-| C4 | Self-custody, Shelf never holds funds | The user is the fee payer and only signer; no program; the proxy only returns unsigned txs | HARD (no server keys can move funds) | Tx inspection: one signer = user | by design | OPEN |
-| C5 | Verdict data is real Coingecko data | Proxy calls CG `/coins/markets?category=xstocks-ecosystem`, `/onchain/networks/solana/tokens/{mint}/pools`, `/coins/{id}/market_chart`; shown with "Data by CoinGecko" and an as-of time | — | Live calls in the logs; the card shows the timestamp | none | OPEN |
-| C6 | Premium vs the real share | Yahoo chart API quote (market-hours aware) vs the CG token price | OBSERVATIONAL | Card shows both prices plus market state; "unavailable" when Yahoo fails, never 0% | none | OPEN |
-| C7 | Issuer controls disclosed | Read the xStock mint's Token-2022 extensions (permanentDelegate, pausable, transferHook) from RPC | — | Card line "Issuer can pause / reclaim" from live mint data | verified on AAPLx by hand | PARTIAL |
-| C8 | Keys never ship in the APK | All keys only in Vercel env; the app knows only the proxy URL | HARD | `grep` of the APK and repo for key patterns = 0; `.env.example` only | none | OPEN |
-| C9 | "Your shelf" is chain truth | Holdings read from RPC token accounts (Token-2022) filtered to xStock mints; cost basis kept locally per purchase | — | Matches Solscan after purchase | none | OPEN |
+| # | Claim | Mechanism | Boundary | Required proof | Status |
+|---|---|---|---|---|---|
+| T1 | Locked app → Pause card within 1 s | AccessibilityService TYPE_WINDOW_STATE_CHANGED → native HodlLockActivity | HARD (OS event) | 5/5 opens ≤1 s on device | **PASS (spike, 71–399 ms)**. Re-prove on the final build |
+| T2 | The card's data is fresh even after the phone slept | Foreground watcher (120 s) + check on screen wake / unlock + in-card fresh check when stale; fail-open after 4 s | HARD fail-open (never traps) | 15 min screen off → unlock → card shows a fresh price; proxy log | **PASS ×1 (2026-12-10)**. Needs ×3 on the final build |
+| T3 | The bag is the user's real holdings | Proxy `/api/bag?owner=` reads the wallet's token accounts (RPC) and prices each mint with CoinGecko | — | Matches Phantom's list ±2% | OPEN |
+| T4 | The move ignores deposits and withdrawals | Snapshot of amounts at lock; move = Σ amount_lock × price_now / Σ amount_lock × price_lock − 1 | — | Unit test + one transfer on device doesn't unlock | OPEN |
+| T5 | Unlock when the bag moves past the rule | Native checker compares the move to the threshold and unlocks for 10 min + notification | — | Threshold 0% → unlock within one poll (spike PASS); real move logged | PARTIAL |
+| T6 | Never traps the user | Fail-open on stale data or a failed check; "Hold to open anyway" always present | HARD | Spike check 5 PASS | **PASS (spike)** |
+| T7 | Move to USDC through MWA | Proxy `/api/exit` builds unsigned Jupiter v0 swaps (holding → USDC) for the owner; the app signs via `signAndSendTransactions` | Wallet (user signs; user is the only signer) | Mainnet signature, USDC balance rises | OPEN |
+| T8 | CoinGecko is core and attributed | Every price on the card, home and exit comes from CoinGecko (proxy) with "Data by CoinGecko" and an as-of time | — | Visible on every screen; proxy logs | OPEN |
+| T9 | Works without permissions for judges | Demo card launched in-app | — | Spike check 4 PASS | **PASS (spike)** |
+| T10 | No keys in the APK | Keys only in Vercel env | HARD | grep APK + repo = 0 | OPEN (re-check at freeze) |
 
 Language rules:
-- Say "tokenized exposure (xStocks)", **never** "own shares".
-- Never write "fair price" without the reference price shown.
-- Never write "first ever". Prior art (SnapTicker, Shotcall, Stock FindAR) does camera → ticker. The new part is the Coingecko verdict plus a self-custodial basket.
+- Say "makes opening them a deliberate choice". **Never** "blocks", "prevents" or "stops you trading" (fail-open and "open anyway" exist).
+- Never claim alerts are instant. Background checks can be delayed while the phone sleeps; the card always checks on open.
+- No financial advice. Exit wording: "Move to USDC", never "sell before it dumps".
 
-## 3b. PRE-REGISTERED KILL TEST (written 2026-12-09, before any run)
-
-Run on mainnet, on the owner's phone (Galaxy S10+, Phantom), through the app and MWA, with Battery saver ON.
-- **Test A:** one USDC → xStock swap (a product scan, one line, about $1). PASS = the swap is confirmed AND the xStock token balance in the wallet rises within 60 s of the approval. It must PASS **twice in a row** (A1, A2).
-- **Test B:** a basket of 2–3 companies (about $1 each) in **one** Phantom approval. PASS = every line confirmed AND every token balance rises within 60 s.
-- **Fail rule:** two failures in a row = FAIL, recorded as FAIL.
-  - **Structural cause → the idea changes:** Jupiter cannot route; the tokens cannot land in a user wallet; Phantom will not sign a batch.
-  - **Bug in our code:** fix it, then re-run A and B from zero. Earlier passes do not carry over.
-- **Evidence to record:** signatures, a Solscan link for each, the balance before and after, and the time from approval to confirmed.
-- **Results:**
-  - **A1: PASS (2026-12-09 07:44 UTC).** Sprite scan → KOx (THIN, $76k), $1. Tx `3kP5KD87hb7TjaxnLTivmbUTKeBDkNe7mmqw89pbDh9PLZV2R2bFMVHHR6R6cgyLKHR3FK4sEBt8Fq9Cyv7e1jfs`, err null.
-    - Only signer: `eMMEh84r6rodPg3QNKfUX8dhi34Swd1kChsrDG54obK`.
-    - KOx 0 → 0.01004856.
-    - Approve 07:44:32 → block 07:44:38 (~6 s).
-    - **Deviation:** the input was SOL, not USDC. The wallet held 0.52 USDC, below $1, so the app fell back to SOL by design.
-    - Noted: a first sign session (07:44:15) ended with no tx (cause: ask owner).
-    - Phantom declines `reauthorize` for an unverified identity, so every buy needs a fresh Connect.
-  - A2: pending. B: pending.
-
-**Eligibility note:** the owner states Nigeria is not restricted for xStocks (2026-12-09). Owner's call; the director could not verify it (Kraken pages unreachable). Even so, the demo does not lead with naira receipts.
-
-## 4. Architecture (keep it this small)
+## 4. Architecture (Timely)
 
 ```
-app/   Expo (expo-kit-wallet template), Android.
-       Screens: Onboard (region + disclosure) → Home (Your shelf) → Scan (camera)
-       → Basket (verdict + amounts) → Done.
-       Libraries: expo-camera, @wallet-ui/react-native-kit (MWA), @solana/kit.
+app/   Expo (expo-kit-wallet template), Android. App id fun.timely.app (renamed from fun.ledge.app).
+       Screens: Welcome → Connect → Pick apps → Pick rule → Turn on (permission guide | Try it first)
+       → Home (status, bag, rule, last check) → Settings. Exit sheet (Move to USDC).
+       Native module app/modules/hodl-lock (Kotlin, ledgeapp.hodl.*): AccessibilityService, lock
+       Activity (Pause card), foreground watcher, store, checker.
 proxy/ Vercel serverless (Node/TS). The only place keys live.
-       POST /api/identify   {imageBase64, kind: receipt|product} → items[]
-       GET  /api/universe    xStocks list (CG), cached 10 min
-       POST /api/verdict     {coingeckoIds[]} → per-name liquidity/volume/weekend move/premium/issuer controls
-       POST /api/basket      {owner, inputMint, lines[{mint, usd}]} → unsigned Jupiter v0 txs (refuses thin names)
-       POST /api/practice    (none: practice memo tx built in the app on devnet)
+       GET  /api/price             {solUsd} (demo + fallback)
+       GET  /api/bag?owner=        {asOf, totalUsd, holdings[{mint,symbol,name,amount,decimals,priceUsd,usd,change24hPct,logo?}]}
+                                   (CoinGecko prices; dust < $0.50 and unpriced tokens listed separately)
+       POST /api/exit              {owner, mints[]} → unsigned Jupiter v0 txs (holding → USDC), refuses bad impact
+       (Ledge endpoints identify/universe/verdict/basket stay deployed, unused by Timely)
 ```
 
-- **Data sources:** Coingecko (Analyst key when we have it; until then the public API and GeckoTerminal public), Yahoo chart (keyless), Solana mainnet RPC (Helius free if needed), Jupiter `lite-api.jup.ag/swap/v1` (keyless).
-- **No database.** Purchases are stored on the device (MMKV).
+## 5. Plan (Timely, 10–15 Dec)
 
-## 5. Plan (8 days; build vertically)
+| Day | Goal / gate |
+|---|---|
+| Thu 10 | B5 proxy `/api/bag` + `/api/exit` with tests, deployed. B6 app: rename, Ledge UI removed, onboarding, home, settings, the Pause card redesign, bag-based watcher. CI APK on the phone |
+| Fri 11 | Exit sheet (MWA) on mainnet with ~$1. T2 ×3, T4, T5 on device. Fix findings |
+| Sat 12 | **Analyst key claimed.** Polish, every state (no wallet, empty bag, offline, permission revoked). Release keystore + assetlinks for fun.timely.app. Cold review #1 |
+| Sun 13 | Owner UAT + one other person. README, screenshots |
+| Mon 14 | Demo video (≤3 min). Cold review #2. Freeze gate |
+| Tue 15 | Submit by 18:00 UTC; X post |
 
-| Day | Phase | Goal / gate |
-|---|---|---|
-| D1 Mon 7 | 0–2 | Director setup. Proxy skeleton + universe + verdict + basket endpoints with unit tests. Template builds an APK locally |
-| D2 Tue 8 | 2 | **KILL TEST on a real phone:** the template connects through MWA; a proxy-built basket of 2–3 Jupiter txs is signed in one session on mainnet with ~$3 total. Vision test 15/15 items, pass rule ≥12 with 0 wrong tickers |
-| D3 Wed 9 | 3 | Vertical slice: camera → identify → basket → sign → Your shelf (ugly is fine) |
-| D4 Thu 10 | 4 | Product shell with the design skill (editorial, calm). Onboarding/region, practice mode, verdict cards, attribution |
-| D5 Fri 11 | 5 | Failure states: stale data, vision miss, Yahoo down, RPC down, wallet reject, partial basket fill. Adversarial: direct proxy call for a thin name |
-| D6 Sat 12 | 6 | Signed release APK + GitHub release (with commit hash). Repo public; CI badge; README (perfect-readme). Cold reviewer pass #1. **Analyst key claimed by today** |
-| D7 Sun 13 | 7 | Owner UAT on a fresh phone/wallet plus a second person. Representative input: the owner's real weekly receipt. Fix findings |
-| D8 Mon 14 | 7 | Demo video (demo-video skill) with a real mainnet basket. Cold reviewer pass #2. Freeze gate |
-| D9 Tue 15 | — | Submit early (by 18:00 UTC), X post. Buffer |
+## 2–5 (Ledge, parked at tag `ledge-parked`)
+
+The Ledge product promise, claim ledger, architecture and plan are in git at tag `ledge-parked` (director.md). They are not repeated here.
 
 ## 6. Inputs the owner must supply
 
@@ -205,7 +179,20 @@ proxy/ Vercel serverless (Node/TS). The only place keys live.
 
   Committed cd4fe04 locally; held from push until CI run 47939998177 proves the Linux build.
 
+- 2026-12-10 **Director**: spike merged to main (29f79af); Ledge tagged `ledge-parked`. §2–5 rewritten for Timely.
+- 2026-12-10 **B5 proxy (Timely)**: `/api/bag` (wallet holdings via RPC + CoinGecko prices, 24h change, metadata; cached 60 s per owner) and `/api/exit` (unsigned Jupiter swaps holding → USDC for the owner's full balance, SOL keeps 0.02 for fees, impact refusals). vitest + tsc + live smoke against the owner's public address. No deploy (director deploys). Result: pending.
+- 2026-12-10 **B6 app (Timely)**: rename to Timely (fun.timely.app, scheme timely), remove the Ledge UI from navigation, onboarding (welcome → connect → apps → rule → turn on / try it first), home, settings, the Pause card redesign (bag, move, CoinGecko movers, Close / Hold to open anyway, attribution), a bag-based watcher (snapshot move, owner, daily window), plain-language copy. tsc + lint + expo export; Kotlin compiled by CI. Result: pending.
+
 ## 9. Risks / watch list
+
+**Timely:**
+- Android 13+ "restricted settings" for sideloaded accessibility apps: the permission guide must show the "Allow restricted settings" step (App info → ⋮). The Seeker runs Android 14 or later.
+- Changing the app id breaks the wallet-identity verification (assetlinks lists fun.ledge.app) until the site is updated for fun.timely.app.
+- CoinGecko public rate limits on `/api/bag` until the Analyst key arrives → 60 s cache.
+- Judges may refuse the accessibility permission → demo mode is first-class.
+- dApp Store policy on accessibility use → a clear in-app disclosure of what is read (only the foreground app's package name).
+
+**Ledge (parked):**
 
 - Vision mis-ID in the live demo → confirm step + allow-list + pre-registered test.
 - Receipts abbreviate names and store brands have no parent stock → "not tokenized" lines (honest).
