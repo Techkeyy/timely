@@ -68,7 +68,20 @@ Everything Timely shows about prices comes from CoinGecko and says so on screen 
 
 ## Try it
 
-**Install the APK** (Android, arm64): download `timely-release.apk` from the [latest release](https://github.com/Techkeyy/timely/releases/latest) and open it on your phone.
+**Install the APK** (Android, arm64). Download `timely-release.apk` from the [latest release](https://github.com/Techkeyy/timely/releases/latest).
+
+> **Heads-up: Google Play Protect may block a browser install.** Timely uses an Accessibility Service, and Play Protect's enhanced fraud protection blocks apps that request accessibility when they come from a browser, chat app or file manager. On my phone it showed *"App blocked to protect your device"* with no way past it. This is a policy check on the permission, not a problem found in the app.
+>
+> **Install from a computer instead (recommended):** turn on USB debugging, plug in the phone, then run
+> ```
+> adb install timely-release.apk
+> ```
+> Installs over adb aren't checked by that pilot. Every build I tested, including this release, went on this way.
+>
+> **Or, at your own choice:** in the Play Store, Play Protect → settings → turn off *Scan apps with Play Protect*, install the APK, then turn it back on.
+>
+> On Android 13 and later, if the APK came from a browser or file manager, Android also asks you to *Allow restricted settings* (Settings → Apps → Timely → ⋮) before accessibility can be turned on. An adb install doesn't need this.
+
 
 1. Connect your wallet (Phantom, Solflare or Backpack) and approve the sign-in message. It proves you own the wallet and moves nothing.
 2. Pick the apps to pause and a rule.
@@ -140,6 +153,7 @@ Timely's whole decision is a price question: did this person's bag really move? 
 | A deposit lands while locked | Ignored: only coins in the lock snapshot count | `snapshotMovePct` tests |
 | A coin has no price right now | Left out of both sides of the move, never 0 | `snapshotMovePct`, `CoinGecko parsers` tests |
 | CoinGecko is down | The bag call fails with `coingecko_unavailable`, never zeros; the card fails open | `buildBag` tests |
+| A judge installs from the release page in a browser | Play Protect blocks it (accessibility permission, browser source). Installing the same file with `adb install` works | Recorded on 11 Dec on the Galaxy S10+; see Try it |
 | The CoinGecko key is wrong | Falls back to the Demo host, then keyless; prices keep working | Happened live on 10 Dec, fixed in `cg.ts` |
 | The phone slept 15 minutes | On unlock the card fetched a fresh price before showing | Device test, proxy log 06:50 to 07:05 |
 | Jupiter returns a swap with someone else as signer | Refused | `refuses a tx whose signer is not the owner` |
