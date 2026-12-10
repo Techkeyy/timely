@@ -57,16 +57,29 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npx expo prebuild -p android --no-install
+      - name: Release signing (owner's key from secrets; skipped without them)
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: python3 scripts/ci-release-signing.py
       - name: Build release + debug APKs (arm64)
         working-directory: app/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: ./gradlew assembleRelease assembleDebug -PreactNativeArchitectures=arm64-v8a --no-daemon
       - name: Rename with commit
         run: |
           mkdir -p ../out
           cp android/app/build/outputs/apk/release/app-release.apk ../out/timely-${GITHUB_SHA::7}-release.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk ../out/timely-${GITHUB_SHA::7}-devclient.apk
+      - name: Release certificate fingerprint (public; goes in assetlinks.json)
+        run: |
+          APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          $APKSIGNER verify --print-certs ../out/timely-${GITHUB_SHA::7}-release.apk | grep -i "SHA-256" | tee ../out/release-cert.txt
       - uses: actions/upload-artifact@v4
         with:
           name: timely-apk-${{ github.sha }}
-          path: out/*.apk
+          path: |
+            out/*.apk
+            out/release-cert.txt
           retention-days: 14
