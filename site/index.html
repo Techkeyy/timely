@@ -1,24 +1,112 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Timely: your trading apps, opened on purpose</title>
-<link rel="icon" href="/icon.png">
-<style>
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #12110E; color: #F1ECE0; font: 18px/1.5 Georgia, serif; }
-  main { max-width: 34rem; padding: 2rem; }
-  img { width: 72px; height: 72px; border-radius: 16px; }
-  h1 { font-size: 2.6rem; line-height: 1.1; margin: 1rem 0 .5rem; }
-  h1 span { color: #48a37a; }
-  p { font-family: system-ui, sans-serif; color: #A29C8B; }
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timely: open it when it's time</title>
+<meta name="description" content="Your trading apps wait while your Solana bag is quiet. When the market really moves, they open. An Android app for Solana Seeker, priced by CoinGecko.">
+<meta property="og:title" content="Timely: open it when it's time">
+<meta property="og:description" content="Your trading apps wait while your Solana bag is quiet. When the market really moves, they open.">
+<meta property="og:image" content="https://gettimely.vercel.app/shots/pause-card.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <img src="/icon.png" alt="">
-  <h1>Timely<span>.</span></h1>
-  <p>Timely keeps your trading apps closed while your Solana bag is quiet. It watches your holdings with CoinGecko prices, and Phantom, Jupiter and DEX Screener open freely only when the market actually moves, so opening them is a deliberate choice. An Android app for Solana Seeker.</p>
-</main>
+<div class="wrap">
+<nav>
+  <a class="logo" href="/">Timely<i>.</i></a>
+  <div class="links"><a class="hide" href="#how">How it works</a><a class="hide" href="#install">Install</a><a href="https://github.com/Techkeyy/timely">GitHub</a></div>
+</nav>
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">For Solana traders · Android · Seeker</div>
+    <h1>Your trading apps wait while your bag is quiet. <em>When the market really moves, they open.</em></h1>
+    <p class="lede">Timely puts a Pause card in front of Phantom, Jupiter, DEX Screener and the rest. It shows your real wallet, priced by CoinGecko, and how far it has moved since you locked. Nothing happened? Then there's nothing to do.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/Techkeyy/timely/releases/latest/download/timely-release.apk">Download the APK</a>
+      <a class="btn ghost" href="#install">How to install</a>
+    </div>
+    <p class="note">Free and open source · Android, arm64 · 51 MB · <a href="https://github.com/Techkeyy/timely/releases/latest">release notes</a></p>
+  </div>
+  <div class="phone">
+    <img src="shots/pause-card.png" alt="The Timely Pause card over Phantom, showing the bag, the move since lock and BTC and ETH">
+    <div class="tag"><b>71–399 ms</b><span>Phantom → Pause card, Galaxy S10+</span></div>
+  </div>
+</header>
+
+<section>
+  <div class="eyebrow">The habit</div>
+  <p class="quote" style="margin-top:20px">"I only opened it to check." <b>Forty opens later, one of them turns into a trade nobody planned.</b> Screen-time apps don't know the market. Price alerts only ever tell you to open the app.</p>
+</section>
+
+<section id="how">
+  <div class="eyebrow">How it works</div>
+  <h2>Set it up once. Then it gets out of the way.</h2>
+  <div class="steps">
+    <div class="card"><div class="n">01 · LOCK</div><h3>Your real bag</h3><p>Connect your wallet with Mobile Wallet Adapter. Timely reads what you actually hold and prices every coin with CoinGecko, even the small ones. No keys ever touch Timely.</p></div>
+    <div class="card"><div class="n">02 · PAUSE</div><h3>A card, not a wall</h3><p>Open a paused app and the card comes first: your bag, the move since you locked, Bitcoin and Ether today. You can still get in, but it asks why, then asks you to breathe: 10 seconds, then 30, then 60.</p></div>
+    <div class="card"><div class="n">03 · OPEN</div><h3>When it's time</h3><p>Up 5%, down 3%, Solana moving 4% in a day, Bitcoin crossing a price. When your rule comes true, your apps open for ten minutes and a notification says exactly what moved.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Real screens</div>
+  <h2>Every screen is from a real phone.</h2>
+  <div class="shots">
+    <figure><img src="shots/reason.png" alt="Why are you opening Phantom?" loading="lazy"><figcaption>First it asks why.</figcaption></figure>
+    <figure><img src="shots/open-anyway.png" alt="Breathing countdown" loading="lazy"><figcaption>Then it asks you to breathe.</figcaption></figure>
+    <figure><img src="shots/rule.png" alt="Custom rule builder" loading="lazy"><figcaption>Rules as sharp as you like.</figcaption></figure>
+    <figure><img src="shots/exit.png" alt="Move to USDC" loading="lazy"><figcaption>Move to USDC, one approval.</figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Not just Phantom</div>
+  <h2>Pause the apps that pull you in.</h2>
+  <p class="lede">Pick any of the ten trading apps Timely knows. Wallets and DEX apps are ticked by default.</p>
+  <div class="apps"><span class="on">Phantom</span><span class="on">Solflare</span><span class="on">Backpack</span><span class="on">Jupiter</span><span class="on">DEX Screener</span><span>Binance</span><span>Coinbase</span><span>Bybit</span><span>OKX</span><span>Telegram</span></div>
+  <div class="two">
+    <div class="card"><div class="n">STRICT MODE</div><h3>For the hard nights</h3><p>Sign a pledge with your wallet. Until it ends there's no "Open anyway", just a three-minute emergency door. Signing moves no funds.</p></div>
+    <div class="card"><div class="n">MOVE TO USDC</div><h3>When you've decided</h3><p>Swap chosen coins to USDC through Jupiter in one approval in your own wallet. Proven with a <a href="https://solscan.io/tx/45k6fZf9mmBnBDhRkUDGR2axBVjZmrgy95DggVUzip1eezcaEVUcdDhHmUdkBFNQVHreU9eZ9UikGph75qt1JiWp">real mainnet transaction</a>.</p></div>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Honest by design</div>
+  <h2>Timely never traps you.</h2>
+  <ul class="honest">
+    <li><b>Fails open.</b> If it can't check prices, it lets you in.</li>
+    <li><b>Reads one thing.</b> Which app is in front. Nothing on the screen, and nothing about your apps leaves the phone.</li>
+    <li><b>A speed bump, not a lock.</b> Turning off accessibility in Settings ends it. It's for people who want the help.</li>
+    <li><b>Not financial advice.</b> Timely never tells you what to buy or sell.</li>
+  </ul>
+</section>
+
+<section id="install">
+  <div class="eyebrow">Install</div>
+  <h2>Get Timely on your phone.</h2>
+  <div class="install">
+    <div>
+      <h3>From a computer (recommended)</h3>
+      <ol><li>Download <a href="https://github.com/Techkeyy/timely/releases/latest/download/timely-release.apk">timely-release.apk</a>.</li><li>Turn on USB debugging and plug in your phone.</li><li>Run:</li></ol>
+      <pre>adb install timely-release.apk</pre>
+      <p class="warn">Google Play Protect may block installing it from a phone browser, because Timely uses an Accessibility Service. Installing over adb isn't affected.</p>
+    </div>
+    <div>
+      <h3>Then, on the phone</h3>
+      <ol><li>Connect Phantom, Solflare or Backpack and approve the sign-in message. It moves nothing.</li><li>Pick the apps to pause and a rule.</li><li>Turn on Timely in Settings → Accessibility. The app walks you there.</li></ol>
+      <p class="warn" style="border-color:var(--green)">Just looking? Home → <b>Show me the card</b> opens the real Pause card without any permission.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div><a href="https://github.com/Techkeyy/timely">GitHub</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/Techkeyy/timely/issues">Support</a></div>
+  <div>Prices by CoinGecko · Swaps by Jupiter · Apache-2.0</div>
+</footer>
+</div>
 </body>
 </html>
