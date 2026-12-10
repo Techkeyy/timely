@@ -196,6 +196,8 @@ The Ledge product promise, claim ledger, architecture and plan are in git at tag
 
 - 2026-12-10 **Director device review (build 89eef9f)**: Home, Pause card, friction ladder (reason → 10 s breathing countdown → hold → Phantom opened), Insights counting, the rule screen, and the exit quote all render and work on the S10+. Four layout bugs fixed (d45d6ee): home scroll under the status bar, This week not refreshing on resume, the card market line wrapping mid-item and repeating SOL, exit impact overflow. **T7 PASS** (see §3).
 
+- 2026-12-10 **Owner device test (build f947c98)**: custom strict time works; the strict pledge was signed in Phantom (MWA signMessages); **no Pause card over Phantom during a Timely-initiated signature** (wallet pass, 5d4cc41); after signing, the card shows strict ("Emergency open" only). Owner: "works".
+
 ## 9. Risks / watch list
 
 **Timely:**
