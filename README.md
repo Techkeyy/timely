@@ -42,7 +42,7 @@ The missing piece is a lock that knows your portfolio:
 
 1. **Reads your real bag.** You connect a wallet once (Mobile Wallet Adapter, Sign in with Solana). The proxy reads the wallet's token accounts over Solana RPC and prices every mint with CoinGecko's onchain token prices.
 2. **Locks at a snapshot.** When you turn Timely on, it saves how much of each coin you hold and its price. The move is `Σ amount × price now / Σ amount × price at lock − 1`, so deposits and withdrawals never count as market moves.
-3. **Pauses the apps you pick.** An Android Accessibility Service sees when Phantom, Jupiter, DEX Screener, an exchange or Telegram comes to the front and shows the native Pause card. On my Galaxy S10+ it appeared in 71 to 399 ms across five opens.
+3. **Pauses the apps you pick, not just Phantom.** Choose any of the ten trading apps Timely knows: Phantom, Solflare, Backpack, Jupiter, DEX Screener, Binance, Coinbase, Bybit, OKX and Telegram. Wallets and DEX apps are ticked by default. An Android Accessibility Service sees when a paused app comes to the front and shows the native Pause card. On my Galaxy S10+ it appeared in 71 to 399 ms across five opens.
 4. **Opens them when your rule says so.** Rules are any-of conditions: bag up X%, bag down Y% (separate numbers), a coin moving X% in 24 hours, BTC/ETH/SOL crossing a price, and an optional daily window such as 20:00 for 15 minutes. Presets (Calm 10%, Normal 5%, Twitchy 3%) cover most people.
 5. **Tells you why.** When a rule fires, a notification says what moved ("SOL fell 6.1% in 24h, CoinGecko"), with a **Move to USDC** button.
 6. **Adds friction, never a trap.** "Open anyway" asks for a reason, then a breathing countdown that grows with each open that day (10, 30, 60 s), then a 2 s hold. If data is stale or a check fails, Timely fails open.
@@ -161,6 +161,9 @@ Rules decide everything on the phone. No AI, no server-side decision about wheth
 
 ## Limits
 
+- **It's a speed bump, not a lock.** Turning off Timely's accessibility service in Android Settings, or uninstalling it, ends the Pause card. Strict mode doesn't change that either; the app says so before you sign. Timely is for someone who already wants help with impulse trading.
+- **Needs two permissions.** Accessibility (to see which app comes to the front) and notifications (to tell you when your rule comes true).
+- **Ten known apps.** It pauses the trading apps in its list, not any app on the phone.
 - **Android only.** iOS doesn't let one app see another come to the front.
 - **Background checks can be late.** Android delays work while the phone sleeps. The card always checks when you open an app, so what it shows is fresh, but the notification can come a few minutes after the move.
 - **Wallets may say "could not be verified".** The Digital Asset Links file at gettimely.vercel.app is correct (Google's checker confirms it for `fun.timely.app` and the release key), but Phantom still showed the warning in my tests. Connecting and signing work normally.
