@@ -10,9 +10,9 @@ import { ClusterProvider, useAppCluster } from '@/features/cluster/data-access/c
 import { createClusterProps } from '@/features/cluster/data-access/create-cluster-props'
 import { ShellUiThemeStatusBar } from '@/features/shell/ui/shell-ui-theme-status-bar'
 
-// TODO(assetlinks): https://getledge.vercel.app/.well-known/assetlinks.json lists fun.ledge.app; it must list
-// fun.timely.app (package + signing cert) before wallets show Timely as verified.
-const identity: AppIdentity = { icon: 'icon.png', name: 'Timely', uri: 'https://getledge.vercel.app' }
+// Wallets verify this uri: https://gettimely.vercel.app/.well-known/assetlinks.json lists fun.timely.app
+// with the release signing cert (site/.well-known/assetlinks.json).
+const identity: AppIdentity = { icon: 'icon.png', name: 'Timely', uri: 'https://gettimely.vercel.app' }
 const queryClient = new QueryClient()
 const clusterConfig = createClusterProps()
 

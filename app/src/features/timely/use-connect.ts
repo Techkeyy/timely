@@ -1,9 +1,8 @@
 import { useTimelyWallet } from '@/features/wallet/data-access/use-timely-wallet'
 import { createSignInSession } from '@/features/wallet/util/create-sign-in-session'
 
-// TODO(assetlinks): https://getledge.vercel.app/.well-known/assetlinks.json must list fun.timely.app
-// (and its signing cert) before wallets show Timely as verified.
-export const SIGN_IN_DOMAIN = 'getledge.vercel.app'
+// Must match the identity uri host (app-providers.tsx); assetlinks there lists fun.timely.app.
+export const SIGN_IN_DOMAIN = 'gettimely.vercel.app'
 export const SIGN_IN_STATEMENT =
   'Sign in to Timely. This only proves you own this wallet. It does not move any funds or approve any transaction.'
 
