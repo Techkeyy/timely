@@ -45,3 +45,8 @@ app-example
 # release signing key: never commit
 *.keystore
 *.jks
+
+# local agent skills from the app template (not part of Timely)
+.agents/
+.claude/
+skills-lock.json

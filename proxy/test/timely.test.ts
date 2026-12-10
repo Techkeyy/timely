@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildBag, mergeBalances, parseTokenInfo, parseTokenPrices, snapshotMovePct, validateOwner, valueBag, type Balance, type ParsedTokenAccount } from '../lib/bag.js'
 import { base58Decode, buildExit, ownerIsSoleSigner, requiredSigners, sellAmount, validateExit } from '../lib/exit.js'
-import { impactRefusal } from '../lib/basket.js'
+import { impactRefusal } from '../lib/jupiter.js'
 import { SOL_MINT, USDC_MINT } from '../lib/config.js'
 import { GET as bagGET } from '../api/bag.js'
 
@@ -221,10 +221,10 @@ describe('tx signer check', () => {
     expect(ownerIsSoleSigner(TX, OTHER)).toBe(false)
     expect(ownerIsSoleSigner('garbage', OWNER)).toBe(false)
   })
-  it('exit impact limit is 3%, basket default stays 1%', () => {
-    expect(impactRefusal('m', '0.03', 3)).toBeNull()
+  it('exit impact limit is 3%', () => {
+    expect(impactRefusal('m', '0.03')).toBeNull()
+    expect(impactRefusal('m', '0.0301')).toBeTruthy()
     expect(impactRefusal('m', '0.0301', 3)).toBeTruthy()
-    expect(impactRefusal('m', '0.0101')).toBeTruthy()
     expect(impactRefusal('m', 'abc', 3)).toHaveProperty('reason', 'price_impact_unknown')
   })
 })

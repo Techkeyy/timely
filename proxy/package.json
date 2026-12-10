@@ -1,5 +1,5 @@
 {
-  "name": "ledge-proxy",
+  "name": "timely-proxy",
   "private": true,
   "engines": {
     "node": ">=20"
@@ -7,8 +7,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "smoke": "tsx scripts/smoke.ts",
-    "smoke:timely": "tsx scripts/smoke-timely.ts"
+    "smoke": "tsx scripts/smoke-timely.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",

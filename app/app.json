@@ -17,7 +17,7 @@
     },
     "icon": "./assets/images/icon.png",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "fun.timely.app"
     },
     "name": "Timely",
