@@ -24,6 +24,7 @@ export const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
 export const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'
 export const BAG_DUST_USD = 0.5 // holdings below this are counted as dust, not listed
 export const BAG_TTL_MS = 60 * 1000
+export const MARKET_TTL_MS = 60 * 1000
 export const CG_ADDRESS_CHUNK = 30 // onchain token_price / tokens/multi: max addresses per call
 export const EXIT_MAX_MINTS = 5
 export const EXIT_MAX_PRICE_IMPACT_PCT = 3 // percent

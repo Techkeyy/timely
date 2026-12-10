@@ -1,6 +1,6 @@
-import { onchain } from './cg.js'
-import { BAG_DUST_USD, CG_ADDRESS_CHUNK, SOL_DECIMALS, SOL_MINT, TOKEN_2022_PROGRAM, TOKEN_PROGRAM, solanaRpcUrl } from './config.js'
-import { HttpError, fetchJson } from './http.js'
+import { cg, onchain } from './cg.js'
+import { BAG_DUST_USD, CG_ADDRESS_CHUNK, MARKET_TTL_MS, SOL_DECIMALS, SOL_MINT, TOKEN_2022_PROGRAM, TOKEN_PROGRAM, solanaRpcUrl } from './config.js'
+import { HttpError, cached, fetchJson } from './http.js'
 
 const PUBKEY_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
 export const isPubkey = (s: unknown): s is string => typeof s === 'string' && PUBKEY_RE.test(s)
@@ -162,7 +162,38 @@ export interface Bag {
   holdings: Holding[]
   other: { dustCount: number; unpricedCount: number }
   source: 'CoinGecko'
+  /** BTC/ETH/SOL market signals for rules like "BTC drops 5%". Empty if CoinGecko's market call failed. */
+  market?: MarketCoin[]
 }
+
+// ---------- market signals (CoinGecko /simple/price) ----------
+export interface MarketCoin { id: string; symbol: string; priceUsd: number; change24hPct: number | null }
+export const MARKET_COINS: { id: string; symbol: string }[] = [
+  { id: 'bitcoin', symbol: 'BTC' },
+  { id: 'ethereum', symbol: 'ETH' },
+  { id: 'solana', symbol: 'SOL' },
+]
+type SimplePriceRes = Record<string, { usd?: number; usd_24h_change?: number | null }>
+
+/** Pure: never invents a price; coins without a positive price are left out. */
+export function parseMarket(res: SimplePriceRes): MarketCoin[] {
+  const out: MarketCoin[] = []
+  for (const c of MARKET_COINS) {
+    const r = res?.[c.id]
+    const price = Number(r?.usd)
+    if (!Number.isFinite(price) || price <= 0) continue
+    const ch = r?.usd_24h_change
+    out.push({ id: c.id, symbol: c.symbol, priceUsd: price, change24hPct: typeof ch === 'number' && Number.isFinite(ch) ? ch : null })
+  }
+  return out
+}
+
+export const marketCoins = (): Promise<MarketCoin[]> =>
+  cached('market', MARKET_TTL_MS, async () =>
+    parseMarket(await cg<SimplePriceRes>(`/simple/price?ids=${MARKET_COINS.map((c) => c.id).join(',')}&vs_currencies=usd&include_24hr_change=true`)),
+  )
+
+const marketOrEmpty = () => marketCoins().catch(() => [] as MarketCoin[])
 
 const shortMint = (m: string) => `${m.slice(0, 4)}…${m.slice(-4)}`
 
@@ -198,15 +229,16 @@ export function valueBag(owner: string, balances: Balance[], prices: Record<stri
 export async function buildBag(owner: string): Promise<Bag> {
   const balances = await readBalances(owner)
   const mints = balances.map((b) => b.mint)
-  if (!mints.length) return valueBag(owner, [], {}, {}, new Date().toISOString())
-  const [prices, info] = await Promise.all([
+  if (!mints.length) return { ...valueBag(owner, [], {}, {}, new Date().toISOString()), market: await marketOrEmpty() }
+  const [prices, info, market] = await Promise.all([
     tokenPrices(mints).catch((e: Error) => {
       throw new HttpError(502, 'coingecko_unavailable', `CoinGecko price lookup failed: ${e instanceof HttpError ? e.detail : e.message}`)
     }),
     // Metadata is cosmetic: a failure here falls back to short mint labels, never to wrong prices.
     tokenInfo(mints).catch(() => ({}) as Record<string, TokenInfo>),
+    marketOrEmpty(),
   ])
-  return valueBag(owner, balances, prices, info, new Date().toISOString())
+  return { ...valueBag(owner, balances, prices, info, new Date().toISOString()), market }
 }
 
 // ---------- move since lock (mirrored in Kotlin by the app) ----------

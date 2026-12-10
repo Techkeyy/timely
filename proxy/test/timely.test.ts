@@ -281,3 +281,17 @@ describe('buildExit (mocked network)', () => {
     expect(r.refusals[0].reason).toBe('tx_signer_mismatch')
   })
 })
+
+import { parseMarket } from '../lib/bag.js'
+describe('parseMarket', () => {
+  it('maps CoinGecko simple/price to BTC/ETH/SOL and never invents prices', () => {
+    const m = parseMarket({ bitcoin: { usd: 48538, usd_24h_change: 0.59 }, ethereum: { usd: 0 }, solana: { usd: 60.66, usd_24h_change: null } })
+    expect(m).toEqual([
+      { id: 'bitcoin', symbol: 'BTC', priceUsd: 48538, change24hPct: 0.59 },
+      { id: 'solana', symbol: 'SOL', priceUsd: 60.66, change24hPct: null },
+    ])
+  })
+  it('handles a missing response', () => {
+    expect(parseMarket(undefined as never)).toEqual([])
+  })
+})
