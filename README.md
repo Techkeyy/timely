@@ -1,0 +1,172 @@
+# Timely
+
+**Your trading apps wait while your Solana bag is quiet. When the market really moves, they open.**
+
+**[Website](https://gettimely.vercel.app)** · [Screenshots](#what-it-looks-like) · [How I tried to break it](#how-i-tried-to-break-it) · [Mainnet proof](https://solscan.io/tx/45k6fZf9mmBnBDhRkUDGR2axBVjZmrgy95DggVUzip1eezcaEVUcdDhHmUdkBFNQVHreU9eZ9UikGph75qt1JiWp)
+
+Timely is an Android app for Solana Seeker and other Android phones, built for people who check Phantom, Jupiter and DEX Screener fifty times a day and trade because the app is open, not because anything happened.
+
+> *"I only opened it to check. Why did I just buy that?"*
+
+Timely watches your real wallet with CoinGecko prices. While your bag is quiet, opening a trading app shows a Pause card first: your bag, how much it has moved since you locked, and the market. When the move crosses your rule, the apps open freely for ten minutes and a notification tells you why. You can always still get in, but it takes a reason and a few slow breaths, so opening the app is a choice instead of a reflex.
+
+<sub>Built for the CoinGecko × Solana Mobile "Long Tail: Seeker Mobile Apps with CoinGecko Data" track on Superteam Earn.</sub>
+
+---
+
+## Why this exists
+
+Screen-time tools treat every app the same: a timer, then a wall. That fails traders twice. A timer doesn't know the market is calm, and a wall makes you uninstall the app the first time something real happens.
+
+Price alerts have the opposite problem. They tell you to open the app, and they say nothing when nothing happened, which is when most impulse trades happen.
+
+The missing piece is a lock that knows your portfolio:
+
+```
+  you reach for Phantom
+          |
+          v
+   bag moved past your rule? ---- yes ---> opens normally (10 min) + notification
+          |
+          no
+          v
+   Pause card: your bag, the move since you locked, BTC/ETH today   (CoinGecko)
+          |
+          +--> "Close Phantom"    -> back to your home screen
+          +--> "Open anyway"      -> pick a reason -> breathe 10/30/60 s -> hold 2 s -> 10 min
+
+   any time: Move to USDC (home or the notification) -> one wallet approval, Jupiter swap, you sign
+```
+
+## What it does
+
+1. **Reads your real bag.** You connect a wallet once (Mobile Wallet Adapter, Sign in with Solana). The proxy reads the wallet's token accounts over Solana RPC and prices every mint with CoinGecko's onchain token prices.
+2. **Locks at a snapshot.** When you turn Timely on, it saves how much of each coin you hold and its price. The move is `Σ amount × price now / Σ amount × price at lock − 1`, so deposits and withdrawals never count as market moves.
+3. **Pauses the apps you pick.** An Android Accessibility Service sees when Phantom, Jupiter, DEX Screener, an exchange or Telegram comes to the front and shows the native Pause card. On my Galaxy S10+ it appeared in 71 to 399 ms across five opens.
+4. **Opens them when your rule says so.** Rules are any-of conditions: bag up X%, bag down Y% (separate numbers), a coin moving X% in 24 hours, BTC/ETH/SOL crossing a price, and an optional daily window such as 20:00 for 15 minutes. Presets (Calm 10%, Normal 5%, Twitchy 3%) cover most people.
+5. **Tells you why.** When a rule fires, a notification says what moved ("SOL fell 6.1% in 24h, CoinGecko"), with a **Move to USDC** button.
+6. **Adds friction, never a trap.** "Open anyway" asks for a reason, then a breathing countdown that grows with each open that day (10, 30, 60 s), then a 2 s hold. If data is stale or a check fails, Timely fails open.
+7. **Strict mode for the hard days.** You sign a pledge in your wallet ("I'm keeping Phantom paused until 22:00") and "Open anyway" disappears. Only a 3-minute emergency open remains. Strict can be extended, never shortened.
+8. **Moves to USDC in one approval.** The proxy asks Jupiter for unsigned swaps from your holdings to USDC, refuses any route with more than 3% price impact, keeps 0.02 SOL for fees, and checks your wallet is the only signer. You approve in your own wallet.
+9. **Shows you the pattern.** Insights counts pauses, opens anyway and opens by rule per day, with the reasons you gave.
+
+Everything Timely shows about prices comes from CoinGecko and says so on screen ("Data by CoinGecko", with the time).
+
+## What it looks like
+
+| Pause card | Why are you opening it? | Take a breath |
+|---|---|---|
+| ![The Pause card over Phantom, with the bag, the move since lock and BTC/ETH](docs/screenshots/pause-card.png) | ![Picking a reason before opening anyway](docs/screenshots/reason.png) | ![Breathing countdown before the hold](docs/screenshots/open-anyway.png) |
+
+| Home | Custom rule | Strict mode |
+|---|---|---|
+| ![Home: locked, with the bag priced by CoinGecko](docs/screenshots/home.png) | ![Custom rule: up 5%, down 3%, or a coin moves](docs/screenshots/rule.png) | ![Strict mode with a custom time and the pledge](docs/screenshots/strict.png) |
+
+| Move to USDC | Insights |  |
+|---|---|---|
+| ![Move to USDC: pick coins, SOL keeps 0.02 for fees](docs/screenshots/exit.png) | ![Insights for the last 7 days](docs/screenshots/insights.png) |  |
+
+## Try it
+
+**Install the APK** (Android, arm64): download `timely-release.apk` from the [latest release](https://github.com/Techkeyy/timely/releases/latest) and open it on your phone.
+
+1. Connect your wallet (Phantom, Solflare or Backpack) and approve the sign-in message. It proves you own the wallet and moves nothing.
+2. Pick the apps to pause and a rule.
+3. Turn on **Timely** in Android Settings → Accessibility. The app walks you there.
+
+**No permission? You can still see it.** Home → **Show me the card** (or **Try the demo card** during setup) opens the real Pause card inside Timely, so a reviewer can try the whole flow without granting accessibility.
+
+**Build it yourself**
+
+```bash
+# proxy (Vercel functions, Node 22)
+cd proxy
+npm ci
+npm test            # 36 tests
+npm run smoke       # live: real bag + a real exit quote, needs network
+
+# app (Expo SDK 58, prebuild + Gradle)
+cd ../app
+npm ci
+npx expo prebuild -p android
+cd android && ./gradlew assembleRelease
+```
+
+The app talks to `https://ledge-proxy.vercel.app` by default (the proxy's original project name). Point it at your own deploy with `EXPO_PUBLIC_PROXY_URL`. The proxy needs no keys; with `COINGECKO_API_KEY` set it uses the paid CoinGecko API (Analyst/Pro, or a Demo key on the public host), detected automatically.
+
+## Architecture
+
+```
+ Phone                                               Vercel
+ ┌───────────────────────────────────────────┐       ┌──────────────────────────────┐
+ │ Expo app (setup, home, rules, insights,   │ HTTPS │ /api/bag    RPC + CoinGecko  │
+ │ strict, exit)                             │──────>│ /api/price  BTC/ETH/SOL      │
+ │ native module hodl-lock (Kotlin):         │       │ /api/exit   Jupiter, unsigned│
+ │   accessibility service -> Pause card     │       └──────────────────────────────┘
+ │   watcher service, rules, events          │
+ │ Mobile Wallet Adapter -> your wallet      │
+ └───────────────────────────────────────────┘
+```
+
+| Part | Job |
+|---|---|
+| `app/modules/hodl-lock/.../HodlAccessibilityService.kt` | Sees a paused app come to the front, opens the card |
+| `.../HodlLockActivity.kt` | The native Pause card: bag, move, market, friction steps |
+| `.../HodlWatcherService.kt` | Foreground check every 2 min, plus on screen wake and unlock |
+| `.../HodlChecker.kt` | Fetches the bag, applies the rules, posts the notification |
+| `.../HodlRules.kt` | Any-of rule evaluation, edge-triggered so a rule fires once per move |
+| `.../HodlEvents.kt` | Local event log behind Insights (never leaves the phone) |
+| `app/modules/wallet-keepalive` | Keeps the wallet session alive on Battery saver, and keeps the card out of the way while Timely itself is asking your wallet to sign |
+| `app/src/features/timely` | Screens: setup, home, rule builder, strict, insights, exit |
+| `proxy/lib/bag.ts` | Wallet balances, CoinGecko onchain prices and metadata, market coins |
+| `proxy/lib/exit.ts` | Jupiter swaps to USDC with the impact cap, SOL reserve and signer check |
+| `proxy/lib/cg.ts` | CoinGecko client: paid, Demo or keyless, picked automatically |
+| `site/` | gettimely.vercel.app and the Digital Asset Links file for the app |
+
+## Why CoinGecko is the core, not a widget
+
+Timely's whole decision is a price question: did this person's bag really move? That needs prices for whatever the wallet holds, including long-tail SPL tokens that never reach the top 100. The bag uses CoinGecko's **onchain** endpoints (`/onchain/simple/networks/solana/token_price` and `/onchain/networks/solana/tokens/multi`) to price any Solana mint with a pool, and `/simple/price` for the BTC/ETH/SOL market line and the coin-move rules. Missing prices are left out of the move, never counted as zero.
+
+## Why it is built for Seeker
+
+- **Native, not a webview.** The Pause card is a native Android activity started by an accessibility event, so it is there before the trading app draws.
+- **Mobile Wallet Adapter end to end.** Sign in with Solana on connect, `signMessages` for the strict pledge, `signAndSendTransactions` for Move to USDC. Timely never holds a key.
+- **Seeker aware.** If the connected wallet holds the Seeker Genesis Token, the app shows it.
+
+## How I tried to break it
+
+| Attempt | Result | Evidence |
+|---|---|---|
+| A deposit lands while locked | Ignored: only coins in the lock snapshot count | `snapshotMovePct` tests |
+| A coin has no price right now | Left out of both sides of the move, never 0 | `snapshotMovePct`, `CoinGecko parsers` tests |
+| CoinGecko is down | The bag call fails with `coingecko_unavailable`, never zeros; the card fails open | `buildBag` tests |
+| The CoinGecko key is wrong | Falls back to the Demo host, then keyless; prices keep working | Happened live on 10 Dec, fixed in `cg.ts` |
+| The phone slept 15 minutes | On unlock the card fetched a fresh price before showing | Device test, proxy log 06:50 to 07:05 |
+| Jupiter returns a swap with someone else as signer | Refused | `refuses a tx whose signer is not the owner` |
+| A thin pool would move the price | Refused above 3% impact, other coins still move | `refuses impact > 3%` |
+| Selling all SOL would strand the wallet | 0.02 SOL always kept, below that refused | `SOL at or below the reserve is refused` |
+| The Pause card covers the wallet while Timely asks it to sign | No card during Timely's own wallet sessions | Device test, strict pledge signed in Phantom |
+| Strict mode, trying to shorten it | Refused: a new time must be later | `customOk` in the strict screen |
+| No accessibility permission | In-app demo card, same flow | Home → Show me the card |
+
+**Timely never traps you.** Every path fails open: stale data, a failed check or no network shows the card with "Open anyway", and strict mode still has the emergency open.
+
+Rules decide everything on the phone. No AI, no server-side decision about whether you can open your own app.
+
+## Proof it works
+
+- **Move to USDC on mainnet:** [`45k6fZf9…JiWp`](https://solscan.io/tx/45k6fZf9mmBnBDhRkUDGR2axBVjZmrgy95DggVUzip1eezcaEVUcdDhHmUdkBFNQVHreU9eZ9UikGph75qt1JiWp). One approval in Phantom: SOL 0.0798 → 0.0200 (the reserve), USDC 0.5227 → 4.0833, exactly the quoted 3.56 USDC. The wallet was the only signer.
+- **Pause card speed:** 71 to 399 ms from opening Phantom to the card, five tries, Galaxy S10+ on Android 12 with Battery saver on.
+- **Tests:** 36 proxy tests (`cd proxy && npm test`), TypeScript strict and ESLint clean on the app, CI builds a signed release APK on every push.
+
+## Limits
+
+- **Android only.** iOS doesn't let one app see another come to the front.
+- **Background checks can be late.** Android delays work while the phone sleeps. The card always checks when you open an app, so what it shows is fresh, but the notification can come a few minutes after the move.
+- **Wallets may say "could not be verified".** The Digital Asset Links file at gettimely.vercel.app is correct (Google's checker confirms it for `fun.timely.app` and the release key), but Phantom still showed the warning in my tests. Connecting and signing work normally.
+- **Accessibility permission is powerful.** Timely only reads which app is in front. It reads no screen content and sends nothing about your apps anywhere.
+- **Not financial advice.** Timely doesn't tell you what to buy or sell. Move to USDC is there for when you have already decided.
+
+## License
+
+[Apache-2.0](LICENSE)
