@@ -4,7 +4,7 @@
 > - The spike (lock card, foreground watcher, wake check, fail-open) is merged to main and proven on the owner's phone (Galaxy S10+, Android 12, Battery saver on): lock in 71–399 ms, screen-off retest passed.
 > - Ledge (receipt → xStock basket) is parked at tag `ledge-parked`. Its kill test A1 passed. Its design, proxy endpoints and history are kept below for reference.
 > - Repo Techkeyy/ledge (private until the freeze checks). Proxy https://ledge-proxy.vercel.app. CI builds the APKs.
-> - Blocked on the owner: Coingecko Analyst key (form closes **12 Dec 23:59 UTC**).
+> - **CoinGecko Analyst key: in Vercel env (owner-added), Pro path live and verified 2026-12-10 (`[cg] key mode: pro`; /api/bag onchain + /api/price market both 200).**
 
 Any director taking over: read this file top to bottom. Then read
 `Desktop/skill/master director skill.txt` (the standard) and
@@ -197,6 +197,8 @@ The Ledge product promise, claim ledger, architecture and plan are in git at tag
 - 2026-12-10 **Director device review (build 89eef9f)**: Home, Pause card, friction ladder (reason → 10 s breathing countdown → hold → Phantom opened), Insights counting, the rule screen, and the exit quote all render and work on the S10+. Four layout bugs fixed (d45d6ee): home scroll under the status bar, This week not refreshing on resume, the card market line wrapping mid-item and repeating SOL, exit impact overflow. **T7 PASS** (see §3).
 
 - 2026-12-10 **Owner device test (build f947c98)**: custom strict time works; the strict pledge was signed in Phantom (MWA signMessages); **no Pause card over Phantom during a Timely-initiated signature** (wallet pass, 5d4cc41); after signing, the card shows strict ("Emergency open" only). Owner: "works".
+
+- 2026-12-10 **Analyst key**: the first paste was rejected (401 "API Key Missing" on both hosts) and took prices down briefly. Fix bca4e91: cg.ts auto-detects pro → demo → keyless and remembers. The owner re-added the key; the redeploy logs show `key mode: pro` with no auth failures. The Pro onchain path (token_price + tokens/multi) is now verified live.
 
 ## 9. Risks / watch list
 
