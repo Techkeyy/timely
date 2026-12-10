@@ -447,12 +447,16 @@ class HodlLockActivity : Activity() {
     }
 
     // Market signals the rule may use (BTC/ETH/SOL), one compact line.
-    val market = HodlStore.lastMarket(this)
+    // Skip coins already listed as holdings (e.g. SOL); non-breaking spaces keep each item on one line.
+    val shownSymbols =
+      if (bag != null && !solOnly) HodlStore.lastBagHoldings(this).sortedByDescending { it.usd }.take(3).map { it.symbol.uppercase() }.toSet()
+      else setOf("SOL")
+    val market = HodlStore.lastMarket(this).filter { it.symbol.uppercase() !in shownSymbols }
     if (market.isNotEmpty()) {
       val line =
         market.joinToString("   ") { m ->
-          val ch = m.change24hPct?.let { " " + HodlChecker.signedPct(it) } ?: ""
-          "${m.symbol} ${HodlRules.money(m.priceUsd)}$ch"
+          val ch = m.change24hPct?.let { "\u00A0" + HodlChecker.signedPct(it) } ?: ""
+          "${m.symbol}\u00A0${HodlRules.money(m.priceUsd)}$ch"
         }
       col.addView(text(line, 13f, MUTED, Typeface.MONOSPACE, topDp = 10))
     }

@@ -1,5 +1,6 @@
 import { useFocusEffect } from 'expo-router'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { AppState } from 'react-native'
 
 import {
   type BagPoint,
@@ -196,5 +197,12 @@ export function useInsights() {
       setData(compute())
     }, [compute]),
   )
+  // Coming back from a paused app (the card, then Phantom) doesn't change screen focus: refresh on resume too.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => {
+      if (s === 'active') setData(compute())
+    })
+    return () => sub.remove()
+  }, [compute])
   return { available: !!Hodl, data, refresh: () => setData(compute()) }
 }

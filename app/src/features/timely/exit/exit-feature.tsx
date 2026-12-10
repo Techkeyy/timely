@@ -313,8 +313,8 @@ function ReviewView({ flow }: { flow: Flow }) {
                 <Text className="font-mono-medium text-base text-foreground">{symbolOf(t.mint, t.symbol)}</Text>
                 <Text className="font-mono-medium text-base text-foreground">≈ {usdcText(t.expectedUsdcOut)}</Text>
               </View>
-              <View className="flex-row items-baseline justify-between gap-3">
-                <Text className="font-mono text-sm text-muted">
+              <View className="flex-row flex-wrap items-baseline justify-between gap-x-3">
+                <Text className="shrink font-mono text-sm text-muted">
                   {amountText(t.inAmountUi)} {symbolOf(t.mint, t.symbol)}
                   {t.mint === SOL_MINT ? ' (all but 0.02)' : ' (all)'}
                 </Text>

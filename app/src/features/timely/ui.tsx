@@ -561,15 +561,18 @@ export function Page({
   topInset?: boolean
 }) {
   const insets = useSafeAreaInsets()
+  // The top inset sits outside the ScrollView so scrolled content never slides under the status bar.
   return (
-    <ScrollView
-      className="flex-1 bg-background"
-      contentContainerClassName="gap-6 px-5"
-      contentContainerStyle={{ paddingBottom: insets.bottom + 40, paddingTop: topInset ? insets.top + 4 : 12 }}
-      contentInsetAdjustmentBehavior="automatic"
-      refreshControl={onRefresh ? <RefreshControl onRefresh={onRefresh} refreshing={!!refreshing} /> : undefined}
-    >
-      {children}
-    </ScrollView>
+    <View className="flex-1 bg-background" style={{ paddingTop: topInset ? insets.top : 0 }}>
+      <ScrollView
+        className="flex-1 bg-background"
+        contentContainerClassName="gap-6 px-5"
+        contentContainerStyle={{ paddingBottom: insets.bottom + 40, paddingTop: topInset ? 4 : 12 }}
+        contentInsetAdjustmentBehavior="automatic"
+        refreshControl={onRefresh ? <RefreshControl onRefresh={onRefresh} refreshing={!!refreshing} /> : undefined}
+      >
+        {children}
+      </ScrollView>
+    </View>
   )
 }
