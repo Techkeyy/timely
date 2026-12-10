@@ -23,6 +23,12 @@ class HodlAccessibilityService : AccessibilityService() {
     if (pkg !in HodlStore.lockedPackages(this)) return
     val now = System.currentTimeMillis()
     if (now <= HodlStore.unlockedUntil(this)) return
+    if (now <= HodlStore.walletPassUntil(this)) {
+      if (pkg != lastPkg || now - lastLaunchAt >= 1500) HodlStore.log(this, "wallet_pass", "pkg=$pkg")
+      lastPkg = pkg
+      lastLaunchAt = now
+      return
+    }
     // A single app open fires several window-state events; don't relaunch for the same app at once.
     if (pkg == lastPkg && now - lastLaunchAt < 1500) return
     if (HodlStore.isInWindow(this, now)) {

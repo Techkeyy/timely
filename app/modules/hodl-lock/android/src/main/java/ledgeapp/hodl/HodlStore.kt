@@ -190,6 +190,11 @@ object HodlStore {
 
   fun setUnlockedUntil(c: Context, v: Long) = prefs(c).edit().putLong("unlockedUntil", v).apply()
 
+  /** While Timely itself has sent the user to their wallet to sign (MWA), no card: Timely asked for it. */
+  fun walletPassUntil(c: Context): Long = prefs(c).getLong("walletPassUntil", 0L)
+
+  fun setWalletPassUntil(c: Context, v: Long) = prefs(c).edit().putLong("walletPassUntil", v).apply()
+
   /** Move since lock in percent, as computed at the last check; null when it can't be computed. */
   fun movePct(c: Context): Double? = prefs(c).getString("lastMovePct", null)?.toDoubleOrNull()
 

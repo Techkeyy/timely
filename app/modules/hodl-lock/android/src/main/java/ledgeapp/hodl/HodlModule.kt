@@ -100,6 +100,10 @@ class HodlModule : Module() {
 
     Function("getBagHistory") { sinceMs: Double -> HodlEvents.bagHistory(ctx, sinceMs.toLong()).toString() }
 
+    Function("setWalletPass") { untilMs: Double ->
+      HodlStore.setWalletPassUntil(ctx, untilMs.toLong())
+    }
+
     Function("setEnabled") { enabled: Boolean ->
       HodlStore.setLockEnabled(ctx, enabled)
       HodlStore.log(ctx, "set_enabled", enabled.toString())

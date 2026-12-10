@@ -155,6 +155,8 @@ interface HodlNative {
   getStats(sinceMs: number): string
   /** JSON array of BagPoint at or after sinceMs. */
   getBagHistory(sinceMs: number): string
+  /** Skip the card until this time (ms) because Timely itself opened the wallet to sign. 0 clears. */
+  setWalletPass(untilMs: number): void
   setEnabled(enabled: boolean): void
   setOwner(pubkey: string | null): void
   setWindow(enabled: boolean, startMinute: number, durationMin: number): void
