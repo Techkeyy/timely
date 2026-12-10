@@ -200,6 +200,8 @@ The Ledge product promise, claim ledger, architecture and plan are in git at tag
 
 - 2026-12-10 **Analyst key**: the first paste was rejected (401 "API Key Missing" on both hosts) and took prices down briefly. Fix bca4e91: cg.ts auto-detects pro → demo → keyless and remembers. The owner re-added the key; the redeploy logs show `key mode: pro` with no auth failures. The Pro onchain path (token_price + tokens/multi) is now verified live.
 
+- 2026-12-10 **Release signing**: CI signs the release APK with the owner's key (GitHub secrets ANDROID_KEYSTORE_B64/_PASSWORD, alias `timely`; keystore kept by the owner, never in the repo). Cert SHA-256 `CA:87:B7:68:…:8B:DF`. The identity site moved to **https://gettimely.vercel.app** (new Vercel project `gettimely`, deployed with the owner's approval); its assetlinks list fun.timely.app plus that cert. The app identity uri and SIWS domain are now gettimely (2a61caf). Pending: install the signed build (uninstall first, since the key changed) and confirm Phantom no longer says "could not be verified".
+
 ## 9. Risks / watch list
 
 **Timely:**
