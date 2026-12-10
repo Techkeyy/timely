@@ -60,7 +60,7 @@ Any director taking over: read this file top to bottom. Then read
 | T4 | The move ignores deposits and withdrawals | Snapshot of amounts at lock; move = Σ amount_lock × price_now / Σ amount_lock × price_lock − 1 | — | Unit test + one transfer on device doesn't unlock | OPEN |
 | T5 | Unlock when the bag moves past the rule | Native checker compares the move to the threshold and unlocks for 10 min + notification | — | Threshold 0% → unlock within one poll (spike PASS); real move logged | PARTIAL |
 | T6 | Never traps the user | Fail-open on stale data or a failed check; "Hold to open anyway" always present | HARD | Spike check 5 PASS | **PASS (spike)** |
-| T7 | Move to USDC through MWA | Proxy `/api/exit` builds unsigned Jupiter v0 swaps (holding → USDC) for the owner; the app signs via `signAndSendTransactions` | Wallet (user signs; user is the only signer) | Mainnet signature, USDC balance rises | OPEN |
+| T7 | Move to USDC through MWA | Proxy `/api/exit` builds unsigned Jupiter v0 swaps (holding → USDC) for the owner; the app signs via `signAndSendTransactions` | Wallet (user signs; user is the only signer) | Mainnet signature, USDC balance rises | **PASS (2026-12-10 09:07:36 UTC, build 89eef9f).** Tx `45k6fZf9mmBnBDhRkUDGR2axBVjZmrgy95DggVUzip1eezcaEVUcdDhHmUdkBFNQVHreU9eZ9UikGph75qt1JiWp`, err null, only signer the owner. SOL 0.0798 → 0.0200 (reserve kept), USDC 0.5227 → 4.0833 (+3.56, matches the quote), fee 5548 lamports. Owner signed in Phantom |
 | T8 | CoinGecko is core and attributed | Every price on the card, home and exit comes from CoinGecko (proxy) with "Data by CoinGecko" and an as-of time | — | Visible on every screen; proxy logs | OPEN |
 | T9 | Works without permissions for judges | Demo card launched in-app | — | Spike check 4 PASS | **PASS (spike)** |
 | T10 | No keys in the APK | Keys only in Vercel env | HARD | grep APK + repo = 0 | OPEN (re-check at freeze) |
@@ -193,6 +193,8 @@ The Ledge product promise, claim ledger, architecture and plan are in git at tag
   - Seeker Genesis Token badge.
   - A full design pass by screenshot.
 - 2026-12-10 **B7 native + rules (app/modules/hodl-lock + rule/strict screens)**, **B8 proxy market coins in /api/bag**, **B9 Move to USDC + SGT badge (new files + one home entry)**: run in parallel with file boundaries. **B10 Insights + design pass**: after B7 and B9. **Results:** B8 done by the director (6608b82, 59 tests, deployed with owner approval, live market verified). B7+B9 committed bd245a2. B10 committed 89eef9f (Insights, strict UI locks incl. Diagnostics loophole, dark-only design pass, pause icon). **CI 48503039122 green.** Nothing rendered on a device yet. Unverified: countdown under Battery saver, the signMessages signature format from Phantom, a one-session authorize+batch exit, notification deep links.
+
+- 2026-12-10 **Director device review (build 89eef9f)**: Home, Pause card, friction ladder (reason → 10 s breathing countdown → hold → Phantom opened), Insights counting, the rule screen, and the exit quote all render and work on the S10+. Four layout bugs fixed (d45d6ee): home scroll under the status bar, This week not refreshing on resume, the card market line wrapping mid-item and repeating SOL, exit impact overflow. **T7 PASS** (see §3).
 
 ## 9. Risks / watch list
 
