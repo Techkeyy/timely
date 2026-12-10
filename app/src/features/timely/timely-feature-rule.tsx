@@ -7,14 +7,19 @@ import { RULE_PRESETS, WINDOW_DURATIONS, WINDOW_HOURS } from '@/features/timely/
 import { clock } from '@/features/timely/format'
 import { RuleBuilder } from '@/features/timely/rule-builder'
 import { isValidRule, presetOf, presetRules, readRules, ruleSummary, saveRules } from '@/features/timely/rules'
+import { RuleLines } from '@/features/timely/rule-view'
+import { whenText } from '@/features/timely/strict'
 import {
   Action,
   ChoiceCard,
   Chip,
   CoinGeckoAttribution,
+  Eyebrow,
   Notice,
   Panel,
   StepScreen,
+  StepTitle,
+  StrictLockNotice,
   ToggleRow,
   Txt,
 } from '@/features/timely/ui'
@@ -38,11 +43,37 @@ export function TimelyFeatureRule({ mode }: { mode: 'onboarding' | 'settings' })
 
   const preset = custom ? null : presetOf(rules)
 
+  // Strict mode: the rule is read-only until it ends (no loosening it mid-pledge).
+  if (state?.strictActive) {
+    return (
+      <StepScreen
+        footer={
+          <Action label="Done" onPress={() => (mode === 'onboarding' ? router.push('/turn-on') : router.back())} />
+        }
+        step={mode === 'onboarding' ? 3 : null}
+        topInset={mode === 'onboarding'}
+      >
+        <StepTitle title="Your rule" />
+        <StrictLockNotice>
+          Strict mode is on until {whenText(state.strictUntil, state.now)}. You can change your rule after it ends.
+        </StrictLockNotice>
+        <Panel>
+          <RuleLines solOnly={solOnly} state={state} />
+        </Panel>
+        <CoinGeckoAttribution asOf={bag?.asOf || state.lastCheckAt} />
+      </StepScreen>
+    )
+  }
+
   return (
     <StepScreen
       footer={
         <>
-          {!valid ? <Txt role="caption">Add at least one condition, or turn on the daily open window.</Txt> : null}
+          {!valid ? (
+            <Txt className="pb-2 text-center" role="caption">
+              Add at least one condition, or turn on the daily open window.
+            </Txt>
+          ) : null}
           <Action
             disabled={!valid}
             label={mode === 'onboarding' ? 'Continue' : 'Done'}
@@ -53,15 +84,10 @@ export function TimelyFeatureRule({ mode }: { mode: 'onboarding' | 'settings' })
       step={mode === 'onboarding' ? 3 : null}
       topInset={mode === 'onboarding'}
     >
-      <View className="gap-3">
-        <Txt accessibilityRole="header" role="display">
-          When should they open by themselves?
-        </Txt>
-        <Txt role="muted">
-          Pick a ready-made rule or build your own. When it comes true, your apps open freely for 10 minutes. Timely
-          checks about every 2 minutes while your phone is awake, and every time you open a paused app.
-        </Txt>
-      </View>
+      <StepTitle
+        body="When your rule comes true, your apps open freely for 10 minutes. Timely checks about every 2 minutes while the phone is awake, and every time you open a paused app."
+        title="When should they open by themselves?"
+      />
 
       {!Hodl ? (
         <Notice tone="error">This build doesn’t include Timely’s lock, so the rule can’t be saved.</Notice>
@@ -88,7 +114,7 @@ export function TimelyFeatureRule({ mode }: { mode: 'onboarding' | 'settings' })
           subtitle="your mix"
           title="Custom"
         />
-        <Txt role="caption">
+        <Txt className="px-1" role="caption">
           {solOnly
             ? 'You are watching SOL only, so bag conditions use the SOL price.'
             : 'Only price moves count. Sending or receiving tokens doesn’t change the measure.'}
@@ -99,7 +125,7 @@ export function TimelyFeatureRule({ mode }: { mode: 'onboarding' | 'settings' })
         <RuleBuilder ctx={{ bag, movePct: state?.movePct ?? null, solOnly }} onChange={update} rules={rules} />
       ) : null}
 
-      <Panel>
+      <View className="rounded-[20px] border border-border bg-surface px-5 py-2">
         <ToggleRow
           hint="Your apps are open at the same time every day."
           label="Daily open window"
@@ -107,8 +133,8 @@ export function TimelyFeatureRule({ mode }: { mode: 'onboarding' | 'settings' })
           value={rules.window.enabled}
         />
         {rules.window.enabled ? (
-          <View className="gap-3">
-            <Txt role="caption">Starts at</Txt>
+          <View className="gap-3 border-t border-border pb-4 pt-4">
+            <Eyebrow>Starts at</Eyebrow>
             <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
               {WINDOW_HOURS.map((h) => (
                 <Chip
@@ -119,7 +145,9 @@ export function TimelyFeatureRule({ mode }: { mode: 'onboarding' | 'settings' })
                 />
               ))}
             </View>
-            <Txt role="caption">For</Txt>
+            <View className="pt-1">
+              <Eyebrow>For</Eyebrow>
+            </View>
             <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
               {WINDOW_DURATIONS.map((d) => (
                 <Chip
@@ -132,11 +160,14 @@ export function TimelyFeatureRule({ mode }: { mode: 'onboarding' | 'settings' })
             </View>
           </View>
         ) : null}
-      </Panel>
+      </View>
 
-      <View className="gap-3 border-t border-border pt-5">
-        <Text className="font-mono text-xs uppercase tracking-[2.5px] text-muted">Your rule</Text>
-        <Text accessibilityLiveRegion="polite" className="font-display-regular text-2xl leading-8 text-foreground">
+      <View className="gap-3 rounded-[20px] bg-surface-secondary p-5">
+        <Eyebrow>In plain words</Eyebrow>
+        <Text
+          accessibilityLiveRegion="polite"
+          className="font-display-regular text-[22px] leading-[30px] text-foreground"
+        >
           {ruleSummary(rules, solOnly)}
         </Text>
         <Txt role="caption">

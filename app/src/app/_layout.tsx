@@ -7,18 +7,18 @@ import {
   JetBrainsMono_500Medium,
   JetBrainsMono_700Bold,
 } from '@expo-google-fonts/jetbrains-mono'
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useFonts } from 'expo-font'
-import { useRouter } from 'expo-router'
 import { Stack } from 'expo-router/stack'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
-import { Pressable } from 'react-native'
+import { Uniwind } from 'uniwind'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
 import { OwnerSync } from '@/features/timely/owner-sync'
 
 void SplashScreen.preventAutoHideAsync()
+// Timely is dark only, like the native Pause card.
+Uniwind.setTheme('dark')
 
 export default function Layout() {
   const [fontsLoaded, fontError] = useFonts({
@@ -59,7 +59,8 @@ function AppStack() {
       <Stack.Screen name="apps" options={bare} />
       <Stack.Screen name="rule" options={bare} />
       <Stack.Screen name="turn-on" options={bare} />
-      <Stack.Screen name="home" options={{ headerRight: () => <SettingsButton />, title: 'Timely' }} />
+      <Stack.Screen name="home" options={bare} />
+      <Stack.Screen name="insights" options={{ title: 'Insights' }} />
       <Stack.Screen name="settings/index" options={{ title: 'Settings' }} />
       <Stack.Screen name="settings/apps" options={{ title: 'Paused apps' }} />
       <Stack.Screen name="settings/rule" options={{ title: 'Rule' }} />
@@ -67,20 +68,5 @@ function AppStack() {
       <Stack.Screen name="settings/how" options={{ title: 'How Timely works' }} />
       <Stack.Screen name="settings/diagnostics" options={{ title: 'Diagnostics' }} />
     </Stack>
-  )
-}
-
-function SettingsButton() {
-  const router = useRouter()
-  const { tintColor } = useTheme()
-  return (
-    <Pressable
-      accessibilityLabel="Settings"
-      accessibilityRole="button"
-      className="h-12 w-12 items-center justify-center"
-      onPress={() => router.push('/settings')}
-    >
-      <Ionicons color={tintColor} name="settings-outline" size={24} />
-    </Pressable>
   )
 }

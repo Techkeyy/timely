@@ -6,17 +6,16 @@ import { Pressable, Text, View } from 'react-native'
 import { Hodl } from '../../../modules/hodl-lock'
 import { labelFor } from '@/features/timely/config'
 import { ruleShortLabel, rulesOf } from '@/features/timely/rules'
-import { leftText } from '@/features/timely/strict'
+import { leftText, whenText } from '@/features/timely/strict'
 import {
   hasNotificationPermission,
   needsNotificationPermission,
   requestNotificationPermission,
 } from '@/features/timely/permissions'
-import { Action, NavRow, Notice, Page, Panel, Txt } from '@/features/timely/ui'
+import { Action, Dot, Eyebrow, NavRow, Notice, Page, Panel, RowGroup, Txt } from '@/features/timely/ui'
 import { isWalletCancel, useConnectAndSignIn } from '@/features/timely/use-connect'
 import { useTimelyState } from '@/features/timely/use-timely-state'
 import { SeekerWalletTag } from '@/features/timely/seeker/seeker-wallet-tag'
-import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
 import { useTimelyWallet } from '@/features/wallet/data-access/use-timely-wallet'
 import { formatError } from '@/features/wallet/util/format-error'
 import packageJson from '../../../package.json'
@@ -72,31 +71,32 @@ export function TimelyFeatureSettings() {
     }
   }
 
+  const strict = state?.strictActive ? state : null
+  const strictNote = strict ? `Locked by strict mode until ${whenText(strict.strictUntil, strict.now)}` : null
+
   return (
     <Page>
-      <View>
-        <Txt className="pb-1" role="caption">
-          Your setup
-        </Txt>
+      <RowGroup title="Your setup">
         <NavRow
-          detail={apps.length ? apps.map(labelFor).join(', ') : 'No apps picked'}
+          detail={strictNote ?? (apps.length ? apps.map(labelFor).join(', ') : 'No apps picked')}
+          first
           icon="apps-outline"
           label="Paused apps"
           onPress={() => router.push('/settings/apps')}
         />
         <NavRow
-          detail={state ? ruleShortLabel(rulesOf(state)) : undefined}
+          detail={strictNote ?? (state ? ruleShortLabel(rulesOf(state)) : undefined)}
           icon="pulse-outline"
           label="Rule"
           onPress={() => router.push('/settings/rule')}
         />
         <NavRow
           detail={
-            state?.strictActive
-              ? `On · ${leftText(state.strictUntil, state.now)} left${state.strictSignature ? ' · signed' : ''}`
+            strict
+              ? `On · ${leftText(strict.strictUntil, strict.now)} left${strict.strictSignature ? ' · signed' : ''}`
               : 'No “Open anyway” until a time you pick'
           }
-          icon="lock-closed-outline"
+          icon={strict ? 'lock-closed' : 'lock-closed-outline'}
           label="Strict mode"
           onPress={() => router.push('/strict')}
         />
@@ -105,69 +105,78 @@ export function TimelyFeatureSettings() {
           icon="shield-checkmark-outline"
           label="Permission"
           onPress={() => router.push('/settings/permission')}
+          trailing={<Dot on={!!state?.a11yEnabled} />}
         />
-      </View>
+      </RowGroup>
 
-      <Panel>
-        <Txt role="strong">Wallet</Txt>
-        {owner ? (
-          <>
-            <SeekerWalletTag address={owner} />
-            <Action
-              busy={busy}
-              label="Disconnect and watch SOL only"
-              onPress={() => void disconnectWallet()}
-              variant="secondary"
-            />
-          </>
-        ) : (
-          <>
-            <Txt role="muted">Not connected. Timely is watching the SOL price.</Txt>
-            <Action busy={busy} label="Connect wallet" onPress={() => void connect()} variant="secondary" />
-          </>
-        )}
-        {walletError ? <Notice tone="error">{walletError}</Notice> : null}
-      </Panel>
+      <View className="gap-3">
+        <View className="px-1">
+          <Eyebrow>Wallet</Eyebrow>
+        </View>
+        <Panel>
+          {owner ? (
+            <>
+              <SeekerWalletTag address={owner} />
+              <Txt role="caption">Timely reads this wallet’s holdings and values them with CoinGecko.</Txt>
+              <Action
+                busy={busy}
+                label="Disconnect and watch SOL only"
+                onPress={() => void disconnectWallet()}
+                variant="secondary"
+              />
+            </>
+          ) : (
+            <>
+              <Txt role="muted">Not connected. Timely is watching the SOL price.</Txt>
+              <Action busy={busy} label="Connect wallet" onPress={() => void connect()} variant="secondary" />
+            </>
+          )}
+          {walletError ? <Notice tone="error">{walletError}</Notice> : null}
+        </Panel>
+      </View>
 
       {needsNotificationPermission() ? (
-        <Panel>
-          <Txt role="strong">Notifications</Txt>
-          <Txt role="caption">
-            Tells you when your apps open because the market moved. Alerts can arrive late while the phone sleeps.
-          </Txt>
-          {notif ? (
-            <Txt role="body">Allowed.</Txt>
-          ) : (
-            <Action
-              label="Allow notifications"
-              onPress={() => void requestNotificationPermission().then(setNotif)}
-              variant="secondary"
-            />
-          )}
-        </Panel>
+        <View className="gap-3">
+          <View className="px-1">
+            <Eyebrow>Notifications</Eyebrow>
+          </View>
+          <Panel>
+            <View className="flex-row items-center justify-between gap-3">
+              <Txt className="flex-1" role="caption">
+                Tells you when your apps open because the market moved. Alerts can arrive late while the phone sleeps.
+              </Txt>
+              {notif ? <Dot /> : null}
+            </View>
+            {notif ? (
+              <Txt role="body">Allowed.</Txt>
+            ) : (
+              <Action
+                label="Allow notifications"
+                onPress={() => void requestNotificationPermission().then(setNotif)}
+                variant="secondary"
+              />
+            )}
+          </Panel>
+        </View>
       ) : null}
 
-      <View>
+      <RowGroup title="More">
+        <NavRow first icon="stats-chart-outline" label="Insights" onPress={() => router.push('/insights')} />
         <NavRow icon="help-circle-outline" label="How Timely works" onPress={() => router.push('/settings/how')} />
         <NavRow icon="eye-outline" label="Show me the card" onPress={() => Hodl?.launchDemo()} />
-      </View>
+      </RowGroup>
 
-      <View className="gap-2">
-        <Txt role="caption">Appearance</Txt>
-        <ShellUiThemeSwitcher />
-      </View>
-
-      <View className="items-center gap-1">
-        <Text className="font-body text-sm text-muted">
-          {`${Constants.expoConfig?.name ?? 'Timely'} v${packageJson.version}`}
+      <View className="items-center gap-1 pt-2">
+        <Text className="font-mono text-xs text-faint">
+          {`${Constants.expoConfig?.name ?? 'Timely'} v${Constants.expoConfig?.version ?? packageJson.version} · not financial advice`}
         </Text>
         <Pressable
           accessibilityLabel="Diagnostics"
           accessibilityRole="button"
-          className="min-h-11 justify-center px-4"
+          className="min-h-12 justify-center px-4 active:opacity-60"
           onPress={() => router.push('/settings/diagnostics')}
         >
-          <Text className="font-mono text-xs text-muted">Diagnostics</Text>
+          <Text className="font-mono text-xs text-faint underline">Diagnostics</Text>
         </Pressable>
       </View>
     </Page>

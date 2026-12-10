@@ -16,15 +16,15 @@ export function HoldingRows({ limit, rows }: { limit: number; rows: BagRow[] }) 
   const shown = [...rows].sort((a, b) => b.usd - a.usd).slice(0, limit)
   return (
     <View>
-      <View className="flex-row justify-between pb-1">
-        <Txt role="caption">Token</Txt>
-        <Txt role="caption">Value · 24h</Txt>
+      <View className="flex-row justify-between pb-2">
+        <Text className="font-mono text-[11px] uppercase tracking-[1.5px] text-faint">Token</Text>
+        <Text className="font-mono text-[11px] uppercase tracking-[1.5px] text-faint">Value · 24h</Text>
       </View>
       {shown.map((h) => (
         <View
           accessibilityLabel={`${h.symbol} ${usd(h.usd)}${h.change24hPct != null ? `, ${signedPct(h.change24hPct)} in 24 hours` : ''}`}
           accessible
-          className="min-h-14 flex-row items-center gap-3 border-t border-border py-2"
+          className="min-h-14 flex-row items-center gap-3 border-t border-border py-2.5"
           key={h.mint}
         >
           <View className="flex-1">
@@ -37,8 +37,10 @@ export function HoldingRows({ limit, rows }: { limit: number; rows: BagRow[] }) 
               </Text>
             ) : null}
           </View>
-          <Text className="font-mono-medium text-base text-foreground">{usd(h.usd)}</Text>
-          <Text className="w-20 text-right font-mono text-sm text-muted">
+          <Text className="font-mono-medium text-base text-foreground" style={{ fontVariant: ['tabular-nums'] }}>
+            {usd(h.usd)}
+          </Text>
+          <Text className="w-20 text-right font-mono text-sm text-muted" style={{ fontVariant: ['tabular-nums'] }}>
             {h.change24hPct != null ? signedPct(h.change24hPct) : '—'}
           </Text>
         </View>

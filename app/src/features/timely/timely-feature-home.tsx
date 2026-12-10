@@ -1,15 +1,35 @@
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter } from 'expo-router'
-import { useEffect, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { useCSSVariable } from 'uniwind'
 
-import { Hodl } from '../../../modules/hodl-lock'
+import { Hodl, type HodlState } from '../../../modules/hodl-lock'
 import { HoldingRows, otherLine } from '@/features/timely/bag-view'
 import { labelFor } from '@/features/timely/config'
 import { ago, clock, signedPct, statusOf, timeOf, usd } from '@/features/timely/format'
-import { RuleLines, StrictBanner } from '@/features/timely/rule-view'
+import { MiniWeek } from '@/features/timely/insights-charts'
+import { useInsights } from '@/features/timely/insights-data'
+import { RuleLines } from '@/features/timely/rule-view'
 import { SeekerWalletTag } from '@/features/timely/seeker/seeker-wallet-tag'
+import { leftText, whenText } from '@/features/timely/strict'
 import { turnTimelyOn } from '@/features/timely/timely-feature-turn-on'
-import { Action, Chip, CoinGeckoAttribution, Eyebrow, Loading, Notice, Page, Panel, Txt } from '@/features/timely/ui'
+import {
+  Action,
+  CardHeader,
+  Chip,
+  CoinGeckoAttribution,
+  Dot,
+  Eyebrow,
+  Loading,
+  NavRow,
+  Notice,
+  Num,
+  Page,
+  Panel,
+  RowGroup,
+  Txt,
+} from '@/features/timely/ui'
 import { useTimelyState } from '@/features/timely/use-timely-state'
 
 export function TimelyFeatureHome() {
@@ -57,7 +77,8 @@ export function TimelyFeatureHome() {
 
   if (!Hodl || !state) {
     return (
-      <Page>
+      <Page topInset>
+        <TopBar />
         <Notice tone="error">
           This build doesn’t include Timely’s lock. Install the Android APK from the project’s release page.
         </Notice>
@@ -68,68 +89,32 @@ export function TimelyFeatureHome() {
   const status = statusOf(state)
   const solOnly = bag ? bag.solOnly : state.owner == null
   const stale = state.lastCheckAt > 0 && state.now - state.lastCheckAt > 5 * 60_000
-
-  const hero = (() => {
-    switch (status.kind) {
-      case 'off':
-        return { line: 'Timely is paused. Your apps open normally.', title: 'Off' }
-      case 'needs-permission':
-        return { line: 'Accessibility is off for Timely, so no Pause card will show.', title: 'Needs one setting' }
-      case 'open': {
-        const min = Math.max(1, Math.ceil((status.until - state.now) / 60_000))
-        const why =
-          state.lastUnlockText && state.now - state.lastUnlockAt < 11 * 60_000 ? `${state.lastUnlockText}. ` : ''
-        return {
-          line: `${why}Your trading apps open freely until ${timeOf(status.until)}.`,
-          title: `Open for ${min} min`,
-        }
-      }
-      case 'window':
-        return {
-          line: `Your daily open window. The Pause card is back at ${clock(status.untilMinute)}.`,
-          title: `Open window until ${clock(status.untilMinute)}`,
-        }
-      case 'locked':
-        return {
-          line: 'Your apps show the Pause card until your rule comes true.',
-          title: 'Locked',
-        }
-    }
-  })()
+  const strict = state.strictActive
 
   return (
-    <Page onRefresh={() => void pull()} refreshing={refreshing}>
-      {/* Status */}
-      <View className="gap-2">
-        <Eyebrow>Status</Eyebrow>
-        <Txt accessibilityRole="header" role="display">
-          {hero.title}
-        </Txt>
-        <Txt role="muted">{hero.line}</Txt>
-        {state.owner ? <SeekerWalletTag address={state.owner} /> : null}
-        {status.kind === 'off' ? (
-          <View className="pt-2">
+    <Page onRefresh={() => void pull()} refreshing={refreshing} topInset>
+      <TopBar />
+
+      <Hero
+        action={
+          status.kind === 'off' ? (
             <Action
               busy={busy === 'on'}
               label="Turn on"
               onPress={state.a11yEnabled ? act('on', turnTimelyOn) : () => router.push('/settings/permission')}
             />
-          </View>
-        ) : null}
-        {status.kind === 'needs-permission' ? (
-          <View className="pt-2">
-            <Action label="Fix it" onPress={() => router.push('/settings/permission')} />
-          </View>
-        ) : null}
-      </View>
-
-      <StrictBanner state={state} />
+          ) : status.kind === 'needs-permission' ? (
+            <Action label="Turn on the Pause card" onPress={() => router.push('/settings/permission')} />
+          ) : null
+        }
+        state={state}
+      />
 
       {error ? <Notice tone="error">{error}</Notice> : null}
 
       {/* The bag */}
       <Panel>
-        <Eyebrow>{solOnly ? 'SOL price' : 'Your bag'}</Eyebrow>
+        <CardHeader eyebrow={solOnly ? 'SOL price' : 'Your bag'} />
         {!bag ? (
           state.lastError && !refreshing ? (
             <Notice action={{ label: 'Try again', onPress: () => void pull() }} tone="error">
@@ -140,21 +125,27 @@ export function TimelyFeatureHome() {
           )
         ) : (
           <>
-            <Text
-              accessibilityLabel={`${solOnly ? 'SOL' : 'Bag'} ${usd(bag.totalUsd)}`}
-              className="font-mono-medium text-[44px] leading-[52px] text-foreground"
-            >
-              {usd(bag.totalUsd)}
-            </Text>
-            <Txt role="body">
-              {state.movePct != null
-                ? `${signedPct(state.movePct)} since you locked${state.lockedAt > 0 ? ` at ${timeOf(state.lockedAt)}` : ''}`
-                : 'Move since lock: measured from the next check.'}
-            </Txt>
+            <View className="gap-1">
+              <Text
+                accessibilityLabel={`${solOnly ? 'SOL' : 'Bag'} ${usd(bag.totalUsd)}`}
+                className="font-mono-medium text-[40px] leading-[48px] text-foreground"
+                style={{ fontVariant: ['tabular-nums'] }}
+              >
+                {usd(bag.totalUsd)}
+              </Text>
+              {state.movePct != null ? (
+                <Text className="font-body text-[15px] leading-[22px] text-muted">
+                  <Text className="font-mono-medium text-foreground">{signedPct(state.movePct)}</Text> since you locked
+                  {state.lockedAt > 0 ? ` at ${timeOf(state.lockedAt)}` : ''}
+                </Text>
+              ) : (
+                <Txt role="caption">The move since lock is measured from the next check.</Txt>
+              )}
+            </View>
             {!solOnly && bag.holdings.length === 0 ? (
               <Txt role="muted">No tokens worth $0.50 or more in this wallet.</Txt>
             ) : null}
-            {!solOnly && bag.holdings.length > 0 ? <HoldingRows limit={8} rows={bag.holdings} /> : null}
+            {!solOnly && bag.holdings.length > 0 ? <HoldingRows limit={4} rows={bag.holdings} /> : null}
             {otherLine(bag.other) ? <Txt role="caption">{otherLine(bag.other)}</Txt> : null}
             {stale && state.lastError ? (
               <Notice action={{ label: 'Try again', onPress: () => void pull() }} tone="error">
@@ -167,66 +158,237 @@ export function TimelyFeatureHome() {
       </Panel>
 
       {/* Rule and apps */}
-      <View className="gap-3">
-        <View className="flex-row items-center justify-between">
-          <Txt role="title">Your rule</Txt>
-          <EditLink onPress={() => router.push('/settings/rule')} />
-        </View>
+      <Panel>
+        <CardHeader
+          action={strict ? undefined : { label: 'Change', onPress: () => router.push('/settings/rule') }}
+          eyebrow="Your rule"
+        />
         <RuleLines solOnly={solOnly} state={state} />
-      </View>
-
-      <View className="gap-3">
-        <View className="flex-row items-center justify-between">
-          <Txt role="title">Paused apps</Txt>
-          <EditLink onPress={() => router.push('/settings/apps')} />
-        </View>
-        {state.lockedPackages.length === 0 ? (
-          <Txt role="muted">No apps picked yet.</Txt>
-        ) : (
-          <View className="flex-row flex-wrap gap-2">
-            {state.lockedPackages.map((p) => (
-              <Chip key={p} label={labelFor(p)} />
-            ))}
+        <View className="gap-2 border-t border-border pt-4">
+          <View className="flex-row items-center justify-between">
+            <Txt role="caption">Paused apps</Txt>
+            {strict ? null : (
+              <Pressable
+                accessibilityLabel="Change paused apps"
+                accessibilityRole="button"
+                className="-my-3 min-h-12 justify-center active:opacity-60"
+                onPress={() => router.push('/settings/apps')}
+              >
+                <Text className="font-body-medium text-[15px] text-foreground underline">Edit</Text>
+              </Pressable>
+            )}
           </View>
-        )}
-        <Txt role="caption">Last check {ago(state.now, state.lastCheckAt)}. Pull down to check now.</Txt>
-      </View>
+          {state.lockedPackages.length === 0 ? (
+            <Txt role="muted">No apps picked yet.</Txt>
+          ) : (
+            <View className="flex-row flex-wrap gap-2">
+              {state.lockedPackages.map((p) => (
+                <Chip key={p} label={labelFor(p)} />
+              ))}
+            </View>
+          )}
+        </View>
+        {strict ? (
+          <Txt role="caption">
+            Strict mode is on until {whenText(state.strictUntil, state.now)}. You can change your rule and apps after it
+            ends.
+          </Txt>
+        ) : null}
+      </Panel>
+
+      <ThisWeekCard onPress={() => router.push('/insights')} />
 
       {/* Actions */}
-      <View className="gap-3">
-        {status.kind !== 'off' ? (
-          <>
-            <Action
-              busy={busy === 'lock'}
-              label="Lock again from now"
-              onPress={act('lock', () => Hodl?.lockNow())}
-              variant="secondary"
-            />
-            <Txt role="caption">Starts measuring the move from today’s prices.</Txt>
-          </>
-        ) : null}
-        {state.owner ? <Action label="Move to USDC" onPress={() => router.push('/exit')} variant="secondary" /> : null}
-        <Action label="Show me the card" onPress={act('demo', () => Hodl?.launchDemo())} variant="secondary" />
-        {status.kind !== 'off' && !state.strictActive ? (
-          <Action
-            busy={busy === 'pause'}
-            label="Pause Timely"
-            onPress={act('pause', async () => {
-              Hodl?.setEnabled(false)
-              await Hodl?.stop()
-            })}
-            variant="quiet"
+      <RowGroup>
+        <NavRow
+          detail={
+            strict
+              ? `${leftText(state.strictUntil, state.now)} left${state.strictSignature ? ' · you signed it' : ''}`
+              : 'Sign a pledge: no “Open anyway” until a time you pick'
+          }
+          first
+          icon={strict ? 'lock-closed' : 'lock-closed-outline'}
+          label={strict ? 'Strict mode is on' : 'Strict mode'}
+          onPress={() => router.push('/strict')}
+        />
+        {state.owner ? (
+          <NavRow
+            detail="Swap coins you pick into USDC. You sign in your wallet."
+            icon="swap-horizontal-outline"
+            label="Move to USDC"
+            onPress={() => router.push('/exit')}
           />
         ) : null}
-      </View>
+        <NavRow
+          detail="See exactly what a paused app shows"
+          icon="eye-outline"
+          label="Show me the card"
+          onPress={act('demo', () => Hodl?.launchDemo())}
+        />
+        {status.kind !== 'off' ? (
+          <NavRow
+            detail="Start measuring the move from today’s prices"
+            icon="refresh-outline"
+            label={busy === 'lock' ? 'Locking…' : 'Lock again from now'}
+            onPress={act('lock', () => Hodl?.lockNow())}
+          />
+        ) : null}
+      </RowGroup>
+
+      {status.kind !== 'off' && !strict ? (
+        <Action
+          busy={busy === 'pause'}
+          label="Pause Timely"
+          onPress={act('pause', async () => {
+            Hodl?.setEnabled(false)
+            await Hodl?.stop()
+          })}
+          variant="quiet"
+        />
+      ) : null}
+
+      <Text className="text-center font-mono text-xs text-faint">
+        Last check {ago(state.now, state.lastCheckAt)} · pull down to check now
+      </Text>
     </Page>
   )
 }
 
-function EditLink({ onPress }: { onPress: () => void }) {
+function TopBar() {
+  const router = useRouter()
+  const [fg] = useCSSVariable(['--color-foreground'])
   return (
-    <Pressable accessibilityRole="button" className="min-h-12 min-w-12 items-end justify-center" onPress={onPress}>
-      <Text className="font-body-semibold text-base text-accent">Change</Text>
+    <View className="-mx-2 min-h-14 flex-row items-center justify-between">
+      <View accessibilityRole="header" className="flex-row items-baseline px-2">
+        <Text className="font-display-regular text-[24px] text-foreground">Timely</Text>
+        <Text className="font-display-regular text-[24px] text-accent">.</Text>
+      </View>
+      <Pressable
+        accessibilityLabel="Settings"
+        accessibilityRole="button"
+        className="h-12 w-12 items-center justify-center rounded-full active:bg-surface-secondary"
+        onPress={() => router.push('/settings')}
+      >
+        <Ionicons color={String(fg)} name="settings-outline" size={22} />
+      </Pressable>
+    </View>
+  )
+}
+
+/** The status hero: one serif word, one plain line, the time that matters. */
+function Hero({ action, state }: { action: ReactNode; state: HodlState }) {
+  const status = statusOf(state)
+  const now = state.now
+  const strict = state.strictActive
+
+  let eyebrow = ''
+  let word = ''
+  let line = ''
+  let on = false
+  switch (status.kind) {
+    case 'off':
+      eyebrow = 'Paused'
+      word = 'Off.'
+      line = 'Timely is paused. Your trading apps open normally.'
+      break
+    case 'needs-permission':
+      eyebrow = 'One step left'
+      word = 'Almost.'
+      line = 'Accessibility is off for Timely, so the Pause card can’t show yet.'
+      break
+    case 'open': {
+      const min = Math.max(1, Math.ceil((status.until - now) / 60_000))
+      const why = state.lastUnlockText && now - state.lastUnlockAt < 11 * 60_000 ? `${state.lastUnlockText}. ` : ''
+      eyebrow = `Open for ${min} min`
+      word = 'Open.'
+      line = `${why}Your trading apps open freely until ${timeOf(status.until)}.`
+      break
+    }
+    case 'window':
+      eyebrow = `Open window until ${clock(status.untilMinute)}`
+      word = 'Open.'
+      line = `Your daily open window. The Pause card is back at ${clock(status.untilMinute)}.`
+      break
+    case 'locked':
+      on = true
+      if (strict) {
+        eyebrow = `Strict until ${whenText(state.strictUntil, now)}`
+        word = 'Strict.'
+        line = `No “Open anyway” for ${leftText(state.strictUntil, now)}. Your rule can still open your apps, and emergency open waits 3 minutes.`
+      } else {
+        eyebrow = state.lockedAt > 0 ? `Locked since ${timeOf(state.lockedAt)}` : 'Locked'
+        word = 'Locked.'
+        line = 'Your paused apps show the Pause card first. They open by themselves when your rule comes true.'
+      }
+      break
+  }
+
+  return (
+    <View className="gap-3 pb-1 pt-4">
+      <View className="flex-row items-center gap-2">
+        <Dot on={on} />
+        <Eyebrow tone={on ? 'accent' : 'muted'}>{eyebrow}</Eyebrow>
+      </View>
+      <Txt accessibilityRole="header" role="hero">
+        {word}
+      </Txt>
+      <Txt className="text-[17px] leading-[26px]" role="muted">
+        {line}
+      </Txt>
+      {strict && status.kind === 'locked' ? (
+        <Text className="font-mono text-[13px] text-muted">
+          {state.strictSignature ? 'Pledge signed with your wallet' : 'Pledge not signed'}
+        </Text>
+      ) : null}
+      {state.owner ? <SeekerWalletTag address={state.owner} /> : null}
+      {action ? <View className="pt-2">{action}</View> : null}
+    </View>
+  )
+}
+
+/** Compact "This week" summary; taps through to Insights. Real recorded numbers only. */
+function ThisWeekCard({ onPress }: { onPress: () => void }) {
+  const { data } = useInsights()
+  const [faint] = useCSSVariable(['--color-faint'])
+  const s = data.stats
+  return (
+    <Pressable
+      accessibilityHint="Opens Insights"
+      accessibilityRole="button"
+      className="gap-4 rounded-[20px] border border-border bg-surface p-5 active:scale-[0.99] active:bg-surface-secondary"
+      onPress={onPress}
+    >
+      <View className="flex-row items-center justify-between">
+        <Eyebrow>This week</Eyebrow>
+        <View className="flex-row items-center gap-1">
+          <Text className="font-body-medium text-[15px] text-foreground">Insights</Text>
+          <Ionicons color={String(faint)} name="chevron-forward" size={16} />
+        </View>
+      </View>
+      {!data.hasEvents || !s ? (
+        <View className="gap-1">
+          <Txt role="title">Your first week starts now.</Txt>
+          <Txt role="caption">Each time the Pause card comes up, Timely counts it here.</Txt>
+        </View>
+      ) : (
+        <View className="flex-row items-end gap-4">
+          <View className="flex-1 flex-row flex-wrap gap-x-6 gap-y-3">
+            <MiniStat label="pauses" value={String(s.shown)} />
+            <MiniStat label="kept" value={data.keptPct != null ? `${data.keptPct}%` : '—'} />
+            <MiniStat label="opened anyway" value={String(s.openedAnyway)} />
+          </View>
+          <MiniWeek days={data.days} />
+        </View>
+      )}
     </Pressable>
+  )
+}
+
+function MiniStat({ label, value }: { label: string; value: string }) {
+  return (
+    <View>
+      <Num className="text-[24px] leading-[30px]">{value}</Num>
+      <Txt role="caption">{label}</Txt>
+    </View>
   )
 }

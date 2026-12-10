@@ -71,6 +71,7 @@ export function TimelyFeatureDiagnostics() {
     )
   }
   const h = Hodl
+  const strict = !!state?.strictActive
   const unlocked = state ? state.unlockedUntil > state.now : false
 
   return (
@@ -122,14 +123,18 @@ export function TimelyFeatureDiagnostics() {
           variant="secondary"
         />
         <Action label="Start watcher" onPress={run(() => h.start())} />
-        <Action label="Stop watcher" onPress={run(() => h.stop())} variant="secondary" />
+        {strict ? null : <Action label="Stop watcher" onPress={run(() => h.stop())} variant="secondary" />}
         <Action label="Check now" onPress={run(() => h.checkNow())} variant="secondary" />
         <Action label="Lock now (new snapshot)" onPress={run(() => h.lockNow())} variant="secondary" />
-        <Action
-          label={state?.lockEnabled ? 'Lock off' : 'Lock on'}
-          onPress={run(() => h.setEnabled(!state?.lockEnabled))}
-          variant="secondary"
-        />
+        {strict ? (
+          <Txt role="caption">Strict mode is on: controls that loosen the lock are hidden until it ends.</Txt>
+        ) : (
+          <Action
+            label={state?.lockEnabled ? 'Lock off' : 'Lock on'}
+            onPress={run(() => h.setEnabled(!state?.lockEnabled))}
+            variant="secondary"
+          />
+        )}
         <Action label="Demo card" onPress={run(() => h.launchDemo())} />
         <Action
           label="Show onboarding again on next launch"
@@ -141,26 +146,28 @@ export function TimelyFeatureDiagnostics() {
         />
       </View>
 
-      <View className="gap-3">
-        <Txt role="heading">Threshold (%)</Txt>
-        <TextInput
-          className="min-h-12 rounded-xl border border-border px-4 font-mono text-base text-foreground"
-          keyboardType="decimal-pad"
-          onChangeText={setThreshold}
-          value={threshold}
-        />
-        <Action
-          label="Set threshold"
-          onPress={run(() => {
-            const n = Number(threshold)
-            if (!Number.isFinite(n) || n < 0) throw new Error('Threshold must be a number ≥ 0')
-            h.setThreshold(n)
-          })}
-          variant="secondary"
-        />
-        <Action label="Threshold 0% (force unlock)" onPress={run(() => h.setThreshold(0))} variant="secondary" />
-        <Action label="Threshold 50%" onPress={run(() => h.setThreshold(50))} variant="secondary" />
-      </View>
+      {strict ? null : (
+        <View className="gap-3">
+          <Txt role="heading">Threshold (%)</Txt>
+          <TextInput
+            className="min-h-12 rounded-xl border border-border px-4 font-mono text-base text-foreground"
+            keyboardType="decimal-pad"
+            onChangeText={setThreshold}
+            value={threshold}
+          />
+          <Action
+            label="Set threshold"
+            onPress={run(() => {
+              const n = Number(threshold)
+              if (!Number.isFinite(n) || n < 0) throw new Error('Threshold must be a number ≥ 0')
+              h.setThreshold(n)
+            })}
+            variant="secondary"
+          />
+          <Action label="Threshold 0% (force unlock)" onPress={run(() => h.setThreshold(0))} variant="secondary" />
+          <Action label="Threshold 50%" onPress={run(() => h.setThreshold(50))} variant="secondary" />
+        </View>
+      )}
 
       <View className="gap-2">
         <Txt role="heading">Locked apps</Txt>
@@ -169,7 +176,7 @@ export function TimelyFeatureDiagnostics() {
             {installed[p] === undefined ? '?' : installed[p] ? 'installed' : 'not installed'} · {p}
           </Text>
         ))}
-        {state?.lastSeenPackage && !state.lockedPackages.includes(state.lastSeenPackage) ? (
+        {!strict && state?.lastSeenPackage && !state.lockedPackages.includes(state.lastSeenPackage) ? (
           <Action
             label={`Also lock ${state.lastSeenPackage}`}
             onPress={run(() => h.setLocked([...state.lockedPackages, state.lastSeenPackage as string]))}

@@ -180,12 +180,12 @@ export function RuleBuilder({
   return (
     <View className="gap-4">
       <View className="gap-1">
-        <Text className="font-mono text-xs uppercase tracking-[2.5px] text-muted">Custom rule</Text>
+        <Text className="font-mono text-[11px] uppercase tracking-[2.4px] text-muted">Custom rule</Text>
         <Txt role="title">Open my apps when any of these happens</Txt>
       </View>
 
       {cards.length === 0 ? (
-        <View className="rounded-2xl border border-dashed border-border p-5">
+        <View className="rounded-[20px] border border-dashed border-separator p-5">
           <Txt role="muted">No market conditions yet. Add one below, or use only the daily open window.</Txt>
         </View>
       ) : (
@@ -254,12 +254,12 @@ function ConditionCard({
   onRemove: () => void
   sentence: string
 }) {
-  const [accent, muted] = useCSSVariable(['--color-accent', '--color-muted'])
+  const [fg, muted] = useCSSVariable(['--color-foreground', '--color-muted'])
   return (
-    <View className="gap-4 rounded-2xl border border-border bg-surface p-4">
+    <View className="gap-4 rounded-[20px] border border-border bg-surface p-5">
       <View className="flex-row items-center gap-3">
-        <View className="h-9 w-9 items-center justify-center rounded-full border border-border">
-          <Ionicons color={String(accent)} name={icon} size={18} />
+        <View className="h-9 w-9 items-center justify-center rounded-full bg-surface-tertiary">
+          <Ionicons color={String(fg)} name={icon} size={18} />
         </View>
         <Text className="flex-1 font-mono text-xs uppercase tracking-[2px] text-muted">{label}</Text>
         <Pressable
@@ -296,17 +296,17 @@ function OrDivider() {
 }
 
 function AddButton({ icon, label, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  const [accent] = useCSSVariable(['--color-accent'])
+  const [fg, muted] = useCSSVariable(['--color-foreground', '--color-muted'])
   return (
     <Pressable
       accessibilityLabel={`Add: ${label}`}
       accessibilityRole="button"
-      className="min-h-12 flex-row items-center gap-2 rounded-full border border-dashed border-accent px-4 active:scale-[0.97] active:opacity-80"
+      className="min-h-12 flex-row items-center gap-2 rounded-full border border-dashed border-separator px-4 active:scale-[0.97] active:bg-surface-secondary"
       onPress={onPress}
     >
-      <Ionicons color={String(accent)} name="add" size={18} />
-      <Ionicons color={String(accent)} name={icon} size={16} />
-      <Text className="font-body-medium text-[15px] text-accent">{label}</Text>
+      <Ionicons color={String(fg)} name="add" size={18} />
+      <Ionicons color={String(muted)} name={icon} size={16} />
+      <Text className="font-body-medium text-[15px] text-foreground">{label}</Text>
     </Pressable>
   )
 }
@@ -447,18 +447,18 @@ function Segmented<T extends string>({
   value: T
 }) {
   return (
-    <View accessibilityRole="radiogroup" className="flex-row rounded-xl border border-border p-1">
+    <View accessibilityRole="radiogroup" className="flex-row rounded-[14px] border border-separator p-1">
       {options.map((o) => {
         const on = o.value === value
         return (
           <Pressable
             accessibilityRole="radio"
             accessibilityState={{ checked: on }}
-            className={cn('min-h-11 flex-1 items-center justify-center rounded-lg px-2', on && 'bg-accent')}
+            className={cn('min-h-12 flex-1 items-center justify-center rounded-[10px] px-2', on && 'bg-foreground')}
             key={o.value}
             onPress={() => onChange(o.value)}
           >
-            <Text className={cn('font-body-medium text-[15px]', on ? 'text-accent-foreground' : 'text-foreground')}>
+            <Text className={cn('font-body-medium text-[15px]', on ? 'text-background' : 'text-foreground')}>
               {o.label}
             </Text>
           </Pressable>

@@ -61,7 +61,7 @@ export function ExitFeature() {
 
 function Header({ eyebrow, title = 'Move to USDC' }: { eyebrow?: string; title?: string }) {
   return (
-    <View className="gap-2">
+    <View className="gap-3 pt-2">
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
       <Txt accessibilityRole="header" role="display">
         {title}
@@ -177,8 +177,8 @@ function PickView({ flow, owner }: { flow: Flow; owner: string }) {
       {bag && candidates.length > 0 ? (
         <View className="gap-3">
           <View className="flex-row items-baseline justify-between">
-            <Txt role="caption">Pick coins</Txt>
-            <Txt role="caption">Value · 24h</Txt>
+            <Eyebrow>Pick coins</Eyebrow>
+            <Eyebrow>Value · 24h</Eyebrow>
           </View>
           <View>
             {candidates.map((h) => (
@@ -219,7 +219,7 @@ function PickRow({
   holding: Holding
   onPress: () => void
 }) {
-  const [accent, muted] = useCSSVariable(['--color-accent', '--color-muted'])
+  const [fg, muted] = useCSSVariable(['--color-foreground', '--color-muted'])
   const disabled = !checked && atLimit
   return (
     <Pressable
@@ -230,7 +230,7 @@ function PickRow({
       disabled={disabled}
       onPress={onPress}
     >
-      <Ionicons color={String(checked ? accent : muted)} name={checked ? 'checkbox' : 'square-outline'} size={24} />
+      <Ionicons color={String(checked ? fg : muted)} name={checked ? 'checkbox' : 'square-outline'} size={24} />
       <View className="flex-1">
         <Text className="font-mono-medium text-base text-foreground" numberOfLines={1}>
           {h.symbol}
@@ -420,7 +420,7 @@ function ResultRow({ confirming, line }: { confirming: boolean; line: ExitResult
         className="min-h-11 justify-center self-start"
         onPress={() => openUrl(`https://solscan.io/tx/${outcome.signature}`)}
       >
-        <Text className="font-body-semibold text-[15px] text-accent">View on Solscan</Text>
+        <Text className="font-body-medium text-[15px] text-foreground underline">View on Solscan</Text>
       </Pressable>
     </View>
   )

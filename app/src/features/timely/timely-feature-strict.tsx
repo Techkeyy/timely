@@ -14,11 +14,18 @@ import {
   strictChoices,
   whenText,
 } from '@/features/timely/strict'
-import { Action, Chip, Eyebrow, Notice, Page, Panel, Txt } from '@/features/timely/ui'
+import { Action, Chip, Dot, Eyebrow, Notice, Num, Page, Panel, Txt } from '@/features/timely/ui'
 import { isWalletCancel } from '@/features/timely/use-connect'
 import { useTimelyState } from '@/features/timely/use-timely-state'
 import { useTimelyWallet } from '@/features/wallet/data-access/use-timely-wallet'
 import { formatError } from '@/features/wallet/util/format-error'
+
+const STILL_OPENS = [
+  'Your rule. When the market moves past it, your apps open as usual.',
+  'Your daily open window, if you have one.',
+  'Emergency open on the card, after a 3-minute wait.',
+  'If Timely can’t check prices, it lets you in rather than keep you out.',
+]
 
 export function TimelyFeatureStrict() {
   const { refresh, state } = useTimelyState(15_000)
@@ -78,15 +85,18 @@ export function TimelyFeatureStrict() {
   return (
     <Page>
       {active ? (
-        <View className="gap-2">
-          <Eyebrow>Strict mode is on</Eyebrow>
+        <View className="gap-3 pt-2">
+          <View className="flex-row items-center gap-2">
+            <Dot />
+            <Eyebrow tone="accent">Strict mode is on</Eyebrow>
+          </View>
           <Txt accessibilityRole="header" role="display">
             Until {whenText(state.strictUntil, now)}
           </Txt>
-          <Txt role="muted">{leftText(state.strictUntil, now)} left.</Txt>
+          <Num className="text-[15px] text-muted">{leftText(state.strictUntil, now)} left</Num>
         </View>
       ) : (
-        <View className="gap-2">
+        <View className="gap-3 pt-2">
           <Eyebrow>Strict mode</Eyebrow>
           <Txt accessibilityRole="header" role="display">
             Make opening them anyway harder.
@@ -100,7 +110,7 @@ export function TimelyFeatureStrict() {
 
       {active ? (
         <Panel>
-          <Txt role="caption">Your pledge</Txt>
+          <Eyebrow>Your pledge</Eyebrow>
           <Text className="font-display-regular text-2xl leading-8 text-foreground">
             {pledge && pledge.untilMs === state.strictUntil ? pledge.text : pledgeText(apps, state.strictUntil, now)}
           </Text>
@@ -115,13 +125,17 @@ export function TimelyFeatureStrict() {
         </Panel>
       ) : null}
 
-      <View className="gap-2">
-        <Txt role="strong">What still opens your apps</Txt>
-        <Txt role="body">• Your rule. When the market moves past it, your apps open as usual.</Txt>
-        <Txt role="body">• Your daily open window, if you have one.</Txt>
-        <Txt role="body">• Emergency open on the card, after a 3-minute wait.</Txt>
-        <Txt role="body">• If Timely can’t check prices, it lets you in rather than keep you out.</Txt>
-      </View>
+      <Panel>
+        <Eyebrow>What still opens your apps</Eyebrow>
+        {STILL_OPENS.map((line) => (
+          <View className="flex-row items-start gap-3" key={line}>
+            <View className="mt-[10px] h-1 w-3 rounded-full bg-separator" />
+            <Txt className="flex-1" role="body">
+              {line}
+            </Txt>
+          </View>
+        ))}
+      </Panel>
 
       {choices.length > 0 ? (
         <View className="gap-3">
@@ -132,8 +146,8 @@ export function TimelyFeatureStrict() {
             ))}
           </View>
 
-          <View className="gap-3 rounded-2xl border border-border bg-surface p-5">
-            <Text className="font-mono text-xs uppercase tracking-[2.5px] text-muted">The pledge</Text>
+          <View className="gap-3 rounded-[20px] bg-surface-secondary p-5">
+            <Eyebrow>The pledge</Eyebrow>
             <Text accessibilityLiveRegion="polite" className="font-display-regular text-2xl leading-8 text-foreground">
               {text}
             </Text>
@@ -176,9 +190,9 @@ export function TimelyFeatureStrict() {
       {done ? <Notice>{done}</Notice> : null}
       {error ? <Notice tone="error">{error}</Notice> : null}
 
-      <Txt role="caption">
-        Strict mode can’t be shortened once it’s on. Turning off Timely’s accessibility setting in Android still turns
-        the Pause card off.
+      <Txt className="px-1" role="caption">
+        Strict mode can’t be shortened once it’s on, and your rule and paused apps can’t be changed until it ends.
+        Turning off Timely’s accessibility setting in Android, or uninstalling Timely, still turns the Pause card off.
       </Txt>
     </Page>
   )

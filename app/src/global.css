@@ -5,8 +5,10 @@
 @source '../node_modules/heroui-native/lib';
 
 /*
- * Ledge design tokens. Defined once, here.
- * Paper neutrals, one ink accent (deep green), one muted red for refusals and errors.
+ * Timely design tokens. Defined once, here.
+ * Timely is dark only (it matches the native Pause card): warm near-black, bone ink, one green
+ * accent used for state, mono numbers. The light variant carries the same values on purpose so a
+ * light system theme can never produce a half-styled screen.
  * HeroUI variables are overridden so every HeroUI component picks up the same palette.
  */
 @theme {
@@ -23,60 +25,22 @@
 @layer theme {
   :root {
     @variant light {
-      --background: #f4efe6;
-      --foreground: #1d1b16;
-      --surface: #fbf8f1;
-      --surface-foreground: #1d1b16;
-      --surface-secondary: #ece6d9;
-      --surface-secondary-foreground: #1d1b16;
-      --surface-tertiary: #e4dccb;
-      --surface-tertiary-foreground: #1d1b16;
-      --overlay: #fbf8f1;
-      --overlay-foreground: #1d1b16;
-      --muted: #6b665a;
-      --default: #e8e1d2;
-      --default-foreground: #1d1b16;
-      --accent: #1f5c3f;
-      --accent-foreground: #fbf8f1;
-      --field-background: #fbf8f1;
-      --field-foreground: #1d1b16;
-      --success: #1f5c3f;
-      --success-foreground: #fbf8f1;
-      --warning: #8a6414;
-      --warning-foreground: #fbf8f1;
-      --danger: #a63d2f;
-      --danger-foreground: #fbf8f1;
-      --segment: #fbf8f1;
-      --segment-foreground: #1d1b16;
-      --border: #ddd5c4;
-      --separator: #cfc6b2;
-      --link: #1f5c3f;
-
-      /* Receipt paper, used only by the Basket and Done screens */
-      --paper: #fffdf7;
-      --paper-foreground: #1d1b16;
-      --paper-muted: #6b665a;
-      --paper-line: #b9b09b;
-      --thin: #8a6414;
-    }
-
-    @variant dark {
-      --background: #14130f;
+      --background: #12110e;
       --foreground: #f1ece0;
-      --surface: #1d1b16;
+      --surface: #1a1915;
       --surface-foreground: #f1ece0;
-      --surface-secondary: #26231d;
+      --surface-secondary: #22201b;
       --surface-secondary-foreground: #f1ece0;
-      --surface-tertiary: #2f2c24;
+      --surface-tertiary: #2c2a23;
       --surface-tertiary-foreground: #f1ece0;
-      --overlay: #1d1b16;
+      --overlay: #1a1915;
       --overlay-foreground: #f1ece0;
       --muted: #a29c8b;
-      --default: #2b2822;
+      --default: #2c2a23;
       --default-foreground: #f1ece0;
       --accent: #7cc79a;
       --accent-foreground: #0f1a14;
-      --field-background: #1d1b16;
+      --field-background: #1a1915;
       --field-foreground: #f1ece0;
       --success: #7cc79a;
       --success-foreground: #0f1a14;
@@ -84,16 +48,75 @@
       --warning-foreground: #1d1b16;
       --danger: #e58a78;
       --danger-foreground: #1d1b16;
-      --segment: #2b2822;
+      --segment: #2c2a23;
       --segment-foreground: #f1ece0;
-      --border: #34312a;
-      --separator: #44403a;
+      --border: #2b2923;
+      --separator: #3d3a32;
       --link: #7cc79a;
 
-      --paper: #25221b;
+      /* Tinted fills for state notices (no opacity modifiers needed) */
+      --accent-soft: #17241c;
+      --accent-line: #2f5a41;
+      --danger-soft: #2a1a16;
+      --danger-line: #6b3a30;
+      /* Quiet text one step below muted (timestamps, axis labels) */
+      --faint: #8c8673;
+      /* Insights chart series (validated: dataviz validator, dark, surface #1a1915) */
+      --kept: #48a37a;
+      --opened: #c8862b;
+      /* Legacy receipt tokens (Ledge screens, parked) */
+      --paper: #1a1915;
       --paper-foreground: #f1ece0;
       --paper-muted: #a29c8b;
-      --paper-line: #5a5545;
+      --paper-line: #3d3a32;
+      --thin: #d4a94a;
+    }
+
+    @variant dark {
+      --background: #12110e;
+      --foreground: #f1ece0;
+      --surface: #1a1915;
+      --surface-foreground: #f1ece0;
+      --surface-secondary: #22201b;
+      --surface-secondary-foreground: #f1ece0;
+      --surface-tertiary: #2c2a23;
+      --surface-tertiary-foreground: #f1ece0;
+      --overlay: #1a1915;
+      --overlay-foreground: #f1ece0;
+      --muted: #a29c8b;
+      --default: #2c2a23;
+      --default-foreground: #f1ece0;
+      --accent: #7cc79a;
+      --accent-foreground: #0f1a14;
+      --field-background: #1a1915;
+      --field-foreground: #f1ece0;
+      --success: #7cc79a;
+      --success-foreground: #0f1a14;
+      --warning: #d4a94a;
+      --warning-foreground: #1d1b16;
+      --danger: #e58a78;
+      --danger-foreground: #1d1b16;
+      --segment: #2c2a23;
+      --segment-foreground: #f1ece0;
+      --border: #2b2923;
+      --separator: #3d3a32;
+      --link: #7cc79a;
+
+      /* Tinted fills for state notices (no opacity modifiers needed) */
+      --accent-soft: #17241c;
+      --accent-line: #2f5a41;
+      --danger-soft: #2a1a16;
+      --danger-line: #6b3a30;
+      /* Quiet text one step below muted (timestamps, axis labels) */
+      --faint: #8c8673;
+      /* Insights chart series (validated: dataviz validator, dark, surface #1a1915) */
+      --kept: #48a37a;
+      --opened: #c8862b;
+      /* Legacy receipt tokens (Ledge screens, parked) */
+      --paper: #1a1915;
+      --paper-foreground: #f1ece0;
+      --paper-muted: #a29c8b;
+      --paper-line: #3d3a32;
       --thin: #d4a94a;
     }
   }
@@ -105,4 +128,11 @@
   --color-paper-muted: var(--paper-muted);
   --color-paper-line: var(--paper-line);
   --color-thin: var(--thin);
+  --color-faint: var(--faint);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
+  --color-kept: var(--kept);
+  --color-opened: var(--opened);
 }

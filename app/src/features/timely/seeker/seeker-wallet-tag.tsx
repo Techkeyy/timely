@@ -25,10 +25,10 @@ export function SeekerBadge() {
     <View
       accessibilityLabel="Seeker Genesis Token holder"
       accessible
-      className="flex-row items-center gap-1.5 rounded-full border border-accent px-2.5 py-0.5"
+      className="flex-row items-center gap-1.5 rounded-full border border-separator px-2.5 py-0.5"
     >
-      <View className="h-1.5 w-1.5 rounded-full bg-accent" />
-      <Text className="font-mono text-[11px] uppercase tracking-[1.5px] text-accent">Seeker</Text>
+      <View className="h-1.5 w-1.5 rounded-full bg-foreground" />
+      <Text className="font-mono text-[11px] uppercase tracking-[1.5px] text-foreground">Seeker</Text>
     </View>
   )
 }

@@ -7,7 +7,18 @@ import { Hodl } from '../../../modules/hodl-lock'
 import { fetchBag, explainError } from '@/features/timely/api'
 import { HoldingRows, otherLine } from '@/features/timely/bag-view'
 import { shortAddress, usd } from '@/features/timely/format'
-import { CoinGeckoAttribution, Action, Loading, Notice, Panel, StepScreen, Txt } from '@/features/timely/ui'
+import {
+  Action,
+  CoinGeckoAttribution,
+  Dot,
+  Eyebrow,
+  Loading,
+  Notice,
+  Panel,
+  StepScreen,
+  StepTitle,
+  Txt,
+} from '@/features/timely/ui'
 import { isWalletCancel, useConnectAndSignIn } from '@/features/timely/use-connect'
 import { useTimelyWallet } from '@/features/wallet/data-access/use-timely-wallet'
 import { formatError } from '@/features/wallet/util/format-error'
@@ -85,23 +96,21 @@ export function TimelyFeatureConnect() {
       }
       step={1}
     >
-      <View className="gap-3">
-        <Txt accessibilityRole="header" role="display">
-          Connect your wallet
-        </Txt>
-        <Txt role="muted">
-          Timely reads which tokens your wallet holds and values them with CoinGecko prices. Your wallet asks you to
-          sign a short message to prove it is yours. Nothing is moved or approved.
-        </Txt>
-      </View>
+      <StepTitle
+        body="Timely reads which tokens your wallet holds and values them with CoinGecko. Your wallet asks you to sign a short message to prove it’s yours. Nothing is moved or approved."
+        title="Connect your wallet"
+      />
 
       {connectError ? <Notice tone={connectError.cancel ? 'plain' : 'error'}>{connectError.text}</Notice> : null}
 
       {address ? (
         <Panel>
           <View className="flex-row items-center justify-between gap-3">
-            <Txt role="caption">{account?.label ?? 'Wallet'}</Txt>
-            <Text className="font-mono text-sm text-foreground">{shortAddress(address)}</Text>
+            <View className="flex-row items-center gap-2">
+              <Dot />
+              <Eyebrow tone="accent">{`Connected · ${account?.label ?? 'Wallet'}`}</Eyebrow>
+            </View>
+            <Text className="font-mono text-sm text-muted">{shortAddress(address)}</Text>
           </View>
           {bag.isPending ? (
             <Loading label="Reading your wallet…" />
@@ -116,11 +125,9 @@ export function TimelyFeatureConnect() {
             </Txt>
           ) : (
             <>
-              <View>
+              <View className="gap-1">
                 <Txt role="caption">Your bag</Txt>
-                <Text className="font-mono-medium text-[40px] leading-[48px] text-foreground">
-                  {usd(bag.data.totalUsd)}
-                </Text>
+                <Txt role="numeral">{usd(bag.data.totalUsd)}</Txt>
               </View>
               <HoldingRows limit={3} rows={bag.data.holdings} />
               {otherLine(bag.data.other) ? <Txt role="caption">{otherLine(bag.data.other)}</Txt> : null}
@@ -129,9 +136,12 @@ export function TimelyFeatureConnect() {
           )}
         </Panel>
       ) : (
-        <Txt role="caption">
-          No wallet? Skip this step and Timely watches the SOL price instead. You can connect later in Settings.
-        </Txt>
+        <Panel>
+          <Txt role="heading">No wallet on this phone?</Txt>
+          <Txt role="caption">
+            Skip this step and Timely watches the SOL price instead. You can connect a wallet later in Settings.
+          </Txt>
+        </Panel>
       )}
     </StepScreen>
   )

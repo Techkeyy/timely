@@ -786,10 +786,11 @@ class HodlLockActivity : Activity() {
     const val HOLD_MS = 2_000L
     const val EMERGENCY_WAIT_S = 180
 
-    val BG: Int = Color.parseColor("#111111")
-    val INK: Int = Color.parseColor("#F4EFE6")
-    val MUTED: Int = Color.parseColor("#A8A39A")
-    val LINE: Int = Color.parseColor("#4A463E")
+    // Same palette as the app (src/global.css): warm near-black, bone ink, muted, separator.
+    val BG: Int = Color.parseColor("#12110E")
+    val INK: Int = Color.parseColor("#F1ECE0")
+    val MUTED: Int = Color.parseColor("#A29C8B")
+    val LINE: Int = Color.parseColor("#3D3A32")
     val ACCENT: Int = Color.parseColor("#2F6B4A")
     val ACCENT_TEXT: Int = Color.parseColor("#7CC79A")
 
