@@ -30,6 +30,7 @@ export default function WalletLayout() {
       <Stack.Screen name="scan" options={{ title: 'Scan' }} />
       <Stack.Screen name="basket" options={{ title: 'Basket' }} />
       <Stack.Screen name="activity" options={{ title: 'Activity' }} />
+      <Stack.Screen name="hodl" options={{ title: 'Hodl Mode spike' }} />
     </Stack>
   )
 }
