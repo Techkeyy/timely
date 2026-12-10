@@ -18,3 +18,13 @@ export const USDC_DECIMALS = 6
 export const SOL_DECIMALS = 9
 
 export const solanaRpcUrl = () => process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com'
+
+// Timely
+export const TOKEN_PROGRAM = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'
+export const TOKEN_2022_PROGRAM = 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'
+export const BAG_DUST_USD = 0.5 // holdings below this are counted as dust, not listed
+export const BAG_TTL_MS = 60 * 1000
+export const CG_ADDRESS_CHUNK = 30 // onchain token_price / tokens/multi: max addresses per call
+export const EXIT_MAX_MINTS = 5
+export const EXIT_MAX_PRICE_IMPACT_PCT = 3 // percent
+export const EXIT_SOL_RESERVE_LAMPORTS = 20_000_000n // 0.02 SOL kept for fees/rent

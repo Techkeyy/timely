@@ -22,9 +22,10 @@ export const verdictRefusal = (mint: string, v: Pick<Verdict, 'verdict' | 'reaso
   v.verdict === 'refuse' ? { mint, reason: `verdict_refuse: ${v.reasons.join('; ')}` } : null
 
 /** Jupiter returns priceImpactPct as a fraction string (0.01 = 1%). */
-export const impactRefusal = (mint: string, priceImpactPct: string | number): Refusal | null => {
+export const impactRefusal = (mint: string, priceImpactPct: string | number, maxPct = MAX_PRICE_IMPACT_PCT): Refusal | null => {
   const pct = Math.abs(Number(priceImpactPct)) * 100
-  return pct > MAX_PRICE_IMPACT_PCT ? { mint, reason: `price_impact_${pct.toFixed(2)}pct_exceeds_${MAX_PRICE_IMPACT_PCT}pct` } : null
+  if (!Number.isFinite(pct)) return { mint, reason: 'price_impact_unknown' }
+  return pct > maxPct ? { mint, reason: `price_impact_${pct.toFixed(2)}pct_exceeds_${maxPct}pct` } : null
 }
 
 export const validateRequest = (owner: unknown, inputMint: unknown, lines: unknown) => {
@@ -45,7 +46,7 @@ export const inputAmount = (inputMint: string, usd: number, solUsd: number) =>
 
 export interface Quote { inAmount: string; outAmount: string; priceImpactPct: string }
 
-export const jupQuote = (inputMint: string, outputMint: string, amount: number) =>
+export const jupQuote = (inputMint: string, outputMint: string, amount: number | bigint | string) =>
   fetchJson<Quote>(`${JUP}/quote?inputMint=${inputMint}&outputMint=${outputMint}&amount=${amount}&slippageBps=${SLIPPAGE_BPS}`, {}, 1)
 
 export const jupSwap = (owner: string, quote: Quote) =>
