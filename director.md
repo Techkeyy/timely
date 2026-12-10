@@ -192,7 +192,7 @@ The Ledge product promise, claim ledger, architecture and plan are in git at tag
   - Move to USDC (from the notification and the card).
   - Seeker Genesis Token badge.
   - A full design pass by screenshot.
-- 2026-12-10 **B7 native + rules (app/modules/hodl-lock + rule/strict screens)**, **B8 proxy market coins in /api/bag**, **B9 Move to USDC + SGT badge (new files + one home entry)**: run in parallel with file boundaries. **B10 Insights + design pass**: after B7 and B9. Results: pending.
+- 2026-12-10 **B7 native + rules (app/modules/hodl-lock + rule/strict screens)**, **B8 proxy market coins in /api/bag**, **B9 Move to USDC + SGT badge (new files + one home entry)**: run in parallel with file boundaries. **B10 Insights + design pass**: after B7 and B9. **Results:** B8 done by the director (6608b82, 59 tests, deployed with owner approval, live market verified). B7+B9 committed bd245a2. B10 committed 89eef9f (Insights, strict UI locks incl. Diagnostics loophole, dark-only design pass, pause icon). **CI 48503039122 green.** Nothing rendered on a device yet. Unverified: countdown under Battery saver, the signMessages signature format from Phantom, a one-session authorize+batch exit, notification deep links.
 
 ## 9. Risks / watch list
 
