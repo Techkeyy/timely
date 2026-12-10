@@ -183,6 +183,17 @@ The Ledge product promise, claim ledger, architecture and plan are in git at tag
 - 2026-12-10 **B5 proxy (Timely)**: `/api/bag` (wallet holdings via RPC + CoinGecko prices, 24h change, metadata; cached 60 s per owner) and `/api/exit` (unsigned Jupiter swaps holding → USDC for the owner's full balance, SOL keeps 0.02 for fees, impact refusals). vitest + tsc + live smoke against the owner's public address. No deploy (director deploys). **Result (director-verified):** tsc clean, 57/57 tests. Live smoke on the owner's wallet: $5.38 (SOL $4.86, USDC $0.52, USDG dust via Token-2022). Exit built SOL→USDC (reserve kept; owner is the only signer). Prices come from CoinGecko onchain token_price + tokens/multi (GeckoTerminal keyless; Pro path unverified). Committed f450114; deployed with owner approval; live /api/bag verified.
 - 2026-12-10 **B6 app (Timely)**: rename to Timely (fun.timely.app, scheme timely), remove the Ledge UI from navigation, onboarding (welcome → connect → apps → rule → turn on / try it first), home, settings, the Pause card redesign (bag, move, CoinGecko movers, Close / Hold to open anyway, attribution), a bag-based watcher (snapshot move, owner, daily window), plain-language copy. tsc + lint + expo export; Kotlin compiled by CI. **Result:** tsc/lint/export clean; camera dependency removed; Jupiter id corrected to ag.jup.jupiter.android. Committed aa3ceb3; **CI 48488752567 green (Kotlin compiles)**. Not yet on a device. Move to USDC UI not built (B7).
 
+- 2026-12-10 **Owner UAT #1 (first Timely build aa3ceb3)**: onboarding completed by the owner; card works. Feedback: "Open anyway is too easy"; presets too rigid (wants asymmetric up/down and combined conditions); the UI must impress. **Director decision (owner: "do it all"):**
+  - A friction ladder (reason → countdown 10/30/60 s by opens today → 2 s hold), never a hard lock.
+  - Strict mode, opt-in, pledge signed with MWA signMessage; emergency open with a 3-min wait.
+  - Rule builder: ANY-of conditions (bag up X / down Y; a coin's 24h move incl. BTC/ETH/SOL market signals; price cross; daily window), edge-triggered with re-arm.
+  - "Why it opened" on the card and in notifications.
+  - Insights screen.
+  - Move to USDC (from the notification and the card).
+  - Seeker Genesis Token badge.
+  - A full design pass by screenshot.
+- 2026-12-10 **B7 native + rules (app/modules/hodl-lock + rule/strict screens)**, **B8 proxy market coins in /api/bag**, **B9 Move to USDC + SGT badge (new files + one home entry)**: run in parallel with file boundaries. **B10 Insights + design pass**: after B7 and B9. Results: pending.
+
 ## 9. Risks / watch list
 
 **Timely:**
