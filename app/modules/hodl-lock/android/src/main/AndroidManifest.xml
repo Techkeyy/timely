@@ -5,15 +5,18 @@
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-  <!-- Package visibility (Android 11+) so the spike can show which locked apps are installed and their labels. -->
+  <!-- Package visibility (Android 11+) so Timely can show which trading apps are installed and their names. -->
   <queries>
     <package android:name="app.phantom" />
     <package android:name="com.solflare.mobile" />
-    <package android:name="ag.jup.mobile" />
+    <package android:name="app.backpack.mobile" />
     <package android:name="ag.jup.jupiter.android" />
     <package android:name="com.dexscreener" />
-    <package android:name="com.dexscreener.android" />
     <package android:name="org.telegram.messenger" />
+    <package android:name="com.binance.dev" />
+    <package android:name="com.coinbase.android" />
+    <package android:name="com.bybit.app" />
+    <package android:name="com.okinc.okex.gp" />
   </queries>
 
   <application>
@@ -36,7 +39,7 @@
       android:foregroundServiceType="specialUse">
       <property
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-        android:value="Watches the user's token prices to decide when to lift a self-imposed app lock" />
+        android:value="Checks the user's token prices so a self-chosen pause card before trading apps lifts when the market moves" />
     </service>
 
     <activity

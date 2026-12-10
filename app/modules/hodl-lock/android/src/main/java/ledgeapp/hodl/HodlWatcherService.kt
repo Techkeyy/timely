@@ -20,8 +20,8 @@ import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
 /**
- * Spike: a foreground service that checks the SOL price every 120 s while holding a partial
- * wake lock, to learn whether polling survives screen-off + Battery saver.
+ * Foreground service that checks the bag every 120 s while holding a partial wake lock, plus a
+ * fresh check whenever the screen wakes or the phone is unlocked (Doze can freeze the timer).
  */
 class HodlWatcherService : Service() {
   private var executor: ScheduledExecutorService? = null
@@ -66,7 +66,7 @@ class HodlWatcherService : Service() {
     if (wakeLock == null) {
       val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
       wakeLock =
-        pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "ledge:hodl-watcher").apply {
+        pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "timely:watcher").apply {
           setReferenceCounted(false)
           acquire(24 * 60 * 60 * 1000L)
         }
@@ -119,7 +119,7 @@ class HodlWatcherService : Service() {
         val manager = getSystemService(NotificationManager::class.java)
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
           manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Hodl Mode watcher", NotificationManager.IMPORTANCE_LOW).apply {
+            NotificationChannel(CHANNEL_ID, "Timely is watching", NotificationManager.IMPORTANCE_LOW).apply {
               setShowBadge(false)
             },
           )
@@ -132,8 +132,8 @@ class HodlWatcherService : Service() {
     val last = HodlStore.lastCheckAt(this)
     val lastText = if (last > 0) SimpleDateFormat("HH:mm", Locale.US).format(Date(last)) else "never"
     return builder
-      .setContentTitle("Hodl Mode")
-      .setContentText("Hodl Mode is watching your bag · last check $lastText")
+      .setContentTitle("Timely")
+      .setContentText("Timely is watching your bag · last check $lastText")
       .setSmallIcon(applicationInfo.icon)
       .setOngoing(true)
       .setOnlyAlertOnce(true)
@@ -141,7 +141,7 @@ class HodlWatcherService : Service() {
   }
 
   companion object {
-    const val CHANNEL_ID = "ledge-hodl-watcher"
+    const val CHANNEL_ID = "timely-watcher"
     const val NOTIFICATION_ID = 4108
     const val INTERVAL_S = 120L
     const val ACTION_CHECK_NOW = "ledgeapp.hodl.CHECK_NOW"

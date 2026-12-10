@@ -8,15 +8,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "blockedPermissions": ["android.permission.SYSTEM_ALERT_WINDOW"],
-      "intentFilters": [
-        {
-          "action": "VIEW",
-          "autoVerify": true,
-          "category": ["BROWSABLE", "DEFAULT"],
-          "data": [{ "host": "getledge.vercel.app", "pathPrefix": "/open", "scheme": "https" }]
-        }
-      ],
-      "package": "fun.ledge.app",
+      "package": "fun.timely.app",
       "predictiveBackGestureEnabled": false
     },
     "experiments": {
@@ -25,9 +17,10 @@
     },
     "icon": "./assets/images/icon.png",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "fun.timely.app"
     },
-    "name": "Ledge",
+    "name": "Timely",
     "orientation": "portrait",
     "plugins": [
       [
@@ -48,17 +41,11 @@
           "backgroundColor": "#F4EFE6"
         }
       ],
-      [
-        "expo-camera",
-        {
-          "cameraPermission": "Ledge uses the camera to read your receipt or product photo."
-        }
-      ],
       "expo-status-bar",
       "expo-font"
     ],
-    "scheme": "ledge",
-    "slug": "ledge",
+    "scheme": "timely",
+    "slug": "timely",
     "userInterfaceStyle": "automatic",
     "web": {
       "favicon": "./assets/images/favicon.png",

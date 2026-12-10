@@ -9,7 +9,7 @@ const native = requireOptionalNativeModule<WalletKeepAliveNative>('LedgeWalletKe
 let open = 0
 
 /**
- * Run a wallet (MWA) request with Ledge held in the foreground-service state, so Battery
+ * Run a wallet (MWA) request with Timely held in the foreground-service state, so Battery
  * saver does not cut the local websocket to the wallet while the wallet app is in front.
  */
 export async function withWalletKeepAlive<T>(request: () => Promise<T>): Promise<T> {

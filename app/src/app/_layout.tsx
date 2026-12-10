@@ -9,11 +9,14 @@ import {
 } from '@expo-google-fonts/jetbrains-mono'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useFonts } from 'expo-font'
+import { useRouter } from 'expo-router'
+import { Stack } from 'expo-router/stack'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
-import { Tabs } from 'expo-router/js-tabs'
+import { Pressable } from 'react-native'
 import { AppProviders } from '@/features/core/data-access/app-providers'
 import { useTheme } from '@/features/shell/data-access/use-theme'
+import { OwnerSync } from '@/features/timely/owner-sync'
 
 void SplashScreen.preventAutoHideAsync()
 
@@ -38,48 +41,46 @@ export default function Layout() {
 
   return (
     <AppProviders>
-      <AppTabs />
+      <OwnerSync />
+      <AppStack />
     </AppProviders>
   )
 }
 
-function AppTabs() {
-  const { backgroundColor, borderColor, mutedColor, tintColor } = useTheme()
+function AppStack() {
+  const { backgroundColor, navigationHeaderOptions } = useTheme()
+  const bare = { headerShown: false } as const
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        sceneStyle: { backgroundColor },
-        tabBarActiveTintColor: tintColor,
-        tabBarHideOnKeyboard: true,
-        tabBarInactiveTintColor: mutedColor,
-        tabBarLabelStyle: { fontFamily: 'Inter_500Medium', fontSize: 12 },
-        tabBarStyle: {
-          backgroundColor,
-          borderTopColor: borderColor,
-        },
-      }}
+    <Stack screenOptions={{ contentStyle: { backgroundColor }, ...navigationHeaderOptions }}>
+      <Stack.Screen name="index" options={bare} />
+      <Stack.Screen name="welcome" options={bare} />
+      <Stack.Screen name="connect" options={bare} />
+      <Stack.Screen name="apps" options={bare} />
+      <Stack.Screen name="rule" options={bare} />
+      <Stack.Screen name="turn-on" options={bare} />
+      <Stack.Screen name="home" options={{ headerRight: () => <SettingsButton />, title: 'Timely' }} />
+      <Stack.Screen name="settings/index" options={{ title: 'Settings' }} />
+      <Stack.Screen name="settings/apps" options={{ title: 'Paused apps' }} />
+      <Stack.Screen name="settings/rule" options={{ title: 'Rule' }} />
+      <Stack.Screen name="settings/permission" options={{ title: 'Permission' }} />
+      <Stack.Screen name="settings/how" options={{ title: 'How Timely works' }} />
+      <Stack.Screen name="settings/diagnostics" options={{ title: 'Diagnostics' }} />
+    </Stack>
+  )
+}
+
+function SettingsButton() {
+  const router = useRouter()
+  const { tintColor } = useTheme()
+  return (
+    <Pressable
+      accessibilityLabel="Settings"
+      accessibilityRole="button"
+      className="h-12 w-12 items-center justify-center"
+      onPress={() => router.push('/settings')}
     >
-      <Tabs.Screen
-        name="(wallet)"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'library' : 'library-outline'} size={size} />
-          ),
-          title: 'Ledge',
-        }}
-      />
-      <Tabs.Screen name="tools" options={{ href: null }} />
-      <Tabs.Screen
-        name="settings"
-        options={{
-          tabBarIcon: ({ color, focused, size }) => (
-            <Ionicons color={color as string} name={focused ? 'settings' : 'settings-outline'} size={size} />
-          ),
-          title: 'Settings',
-        }}
-      />
-    </Tabs>
+      <Ionicons color={tintColor} name="settings-outline" size={24} />
+    </Pressable>
   )
 }

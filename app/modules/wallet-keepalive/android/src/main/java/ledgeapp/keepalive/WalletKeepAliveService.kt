@@ -13,7 +13,7 @@ import android.os.IBinder
  * Held only while a wallet request is open. With Battery saver on, Android cuts network
  * access (loopback included) for background apps, so once the wallet comes to the front
  * the Mobile Wallet Adapter websocket can no longer reach it. A foreground service keeps
- * Ledge's process exempt from that firewall for the few seconds the wallet is open.
+ * Timely's process exempt from that firewall for the few seconds the wallet is open.
  */
 class WalletKeepAliveService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
@@ -39,7 +39,7 @@ class WalletKeepAliveService : Service() {
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
           manager.createNotificationChannel(
             NotificationChannel(CHANNEL_ID, "Wallet requests", NotificationManager.IMPORTANCE_LOW).apply {
-              description = "Shown while Ledge waits for your wallet"
+              description = "Shown while Timely waits for your wallet"
               setShowBadge(false)
             },
           )
@@ -51,7 +51,7 @@ class WalletKeepAliveService : Service() {
       }
     return builder
       .setContentTitle("Waiting for your wallet")
-      .setContentText("Ledge stays connected while you approve")
+      .setContentText("Timely stays connected while you approve")
       .setSmallIcon(applicationInfo.icon)
       .setOngoing(true)
       .build()

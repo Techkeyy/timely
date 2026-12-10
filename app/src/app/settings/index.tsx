@@ -1,5 +1,5 @@
-import { SettingsFeatureEntry } from '@/features/settings/settings-feature-entry'
+import { TimelyFeatureSettings } from '@/features/timely/timely-feature-settings'
 
 export default function Settings() {
-  return <SettingsFeatureEntry />
+  return <TimelyFeatureSettings />
 }

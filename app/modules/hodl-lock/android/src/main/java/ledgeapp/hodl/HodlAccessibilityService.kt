@@ -4,7 +4,10 @@ import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.view.accessibility.AccessibilityEvent
 
-/** Watches which app comes to the front; shows the lock card for locked apps while the bag is quiet. */
+/**
+ * Sees only which app comes to the front (package name); shows the Pause card for locked apps
+ * while the bag is quiet. It cannot read window content (canRetrieveWindowContent=false).
+ */
 class HodlAccessibilityService : AccessibilityService() {
   private var lastPkg: String? = null
   private var lastLaunchAt = 0L
@@ -12,7 +15,7 @@ class HodlAccessibilityService : AccessibilityService() {
   override fun onAccessibilityEvent(event: AccessibilityEvent?) {
     if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
     val pkg = event.packageName?.toString() ?: return
-    if (pkg == packageName) return // our own lock card or the Ledge app
+    if (pkg == packageName) return // our own lock card or the Timely app
     if (pkg == "com.android.systemui") return
     HodlStore.setLastSeenPackage(this, pkg)
 
@@ -22,6 +25,13 @@ class HodlAccessibilityService : AccessibilityService() {
     if (now <= HodlStore.unlockedUntil(this)) return
     // A single app open fires several window-state events; don't relaunch for the same app at once.
     if (pkg == lastPkg && now - lastLaunchAt < 1500) return
+    if (HodlStore.isInWindow(this, now)) {
+      // The user's daily open window: no card. Log once per open, not per window event.
+      lastPkg = pkg
+      lastLaunchAt = now
+      HodlStore.log(this, "window_open", "pkg=$pkg")
+      return
+    }
 
     lastPkg = pkg
     lastLaunchAt = now
