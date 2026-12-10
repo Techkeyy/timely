@@ -5,7 +5,9 @@ import { Pressable, Text, View } from 'react-native'
 import { Hodl } from '../../../modules/hodl-lock'
 import { HoldingRows, otherLine } from '@/features/timely/bag-view'
 import { labelFor } from '@/features/timely/config'
-import { ago, clock, describeRule, pctText, signedPct, statusOf, timeOf, usd } from '@/features/timely/format'
+import { ago, clock, signedPct, statusOf, timeOf, usd } from '@/features/timely/format'
+import { RuleLines, StrictBanner } from '@/features/timely/rule-view'
+import { SeekerWalletTag } from '@/features/timely/seeker/seeker-wallet-tag'
 import { turnTimelyOn } from '@/features/timely/timely-feature-turn-on'
 import { Action, Chip, CoinGeckoAttribution, Eyebrow, Loading, Notice, Page, Panel, Txt } from '@/features/timely/ui'
 import { useTimelyState } from '@/features/timely/use-timely-state'
@@ -75,7 +77,12 @@ export function TimelyFeatureHome() {
         return { line: 'Accessibility is off for Timely, so no Pause card will show.', title: 'Needs one setting' }
       case 'open': {
         const min = Math.max(1, Math.ceil((status.until - state.now) / 60_000))
-        return { line: `Your trading apps open freely until ${timeOf(status.until)}.`, title: `Open for ${min} min` }
+        const why =
+          state.lastUnlockText && state.now - state.lastUnlockAt < 11 * 60_000 ? `${state.lastUnlockText}. ` : ''
+        return {
+          line: `${why}Your trading apps open freely until ${timeOf(status.until)}.`,
+          title: `Open for ${min} min`,
+        }
       }
       case 'window':
         return {
@@ -84,7 +91,7 @@ export function TimelyFeatureHome() {
         }
       case 'locked':
         return {
-          line: `Your apps show the Pause card until ${solOnly ? 'SOL' : 'your bag'} moves ${pctText(state.thresholdPct)}% either way.`,
+          line: 'Your apps show the Pause card until your rule comes true.',
           title: 'Locked',
         }
     }
@@ -99,6 +106,7 @@ export function TimelyFeatureHome() {
           {hero.title}
         </Txt>
         <Txt role="muted">{hero.line}</Txt>
+        {state.owner ? <SeekerWalletTag address={state.owner} /> : null}
         {status.kind === 'off' ? (
           <View className="pt-2">
             <Action
@@ -114,6 +122,8 @@ export function TimelyFeatureHome() {
           </View>
         ) : null}
       </View>
+
+      <StrictBanner state={state} />
 
       {error ? <Notice tone="error">{error}</Notice> : null}
 
@@ -162,7 +172,7 @@ export function TimelyFeatureHome() {
           <Txt role="title">Your rule</Txt>
           <EditLink onPress={() => router.push('/settings/rule')} />
         </View>
-        <Txt role="body">{describeRule(state, solOnly)}</Txt>
+        <RuleLines solOnly={solOnly} state={state} />
       </View>
 
       <View className="gap-3">
@@ -195,8 +205,9 @@ export function TimelyFeatureHome() {
             <Txt role="caption">Starts measuring the move from today’s prices.</Txt>
           </>
         ) : null}
+        {state.owner ? <Action label="Move to USDC" onPress={() => router.push('/exit')} variant="secondary" /> : null}
         <Action label="Show me the card" onPress={act('demo', () => Hodl?.launchDemo())} variant="secondary" />
-        {status.kind !== 'off' ? (
+        {status.kind !== 'off' && !state.strictActive ? (
           <Action
             busy={busy === 'pause'}
             label="Pause Timely"

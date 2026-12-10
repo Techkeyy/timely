@@ -5,7 +5,8 @@ import { Pressable, Text, View } from 'react-native'
 
 import { Hodl } from '../../../modules/hodl-lock'
 import { labelFor } from '@/features/timely/config'
-import { clock, pctText, shortAddress } from '@/features/timely/format'
+import { ruleShortLabel, rulesOf } from '@/features/timely/rules'
+import { leftText } from '@/features/timely/strict'
 import {
   hasNotificationPermission,
   needsNotificationPermission,
@@ -14,6 +15,7 @@ import {
 import { Action, NavRow, Notice, Page, Panel, Txt } from '@/features/timely/ui'
 import { isWalletCancel, useConnectAndSignIn } from '@/features/timely/use-connect'
 import { useTimelyState } from '@/features/timely/use-timely-state'
+import { SeekerWalletTag } from '@/features/timely/seeker/seeker-wallet-tag'
 import { ShellUiThemeSwitcher } from '@/features/shell/ui/shell-ui-theme-switcher'
 import { useTimelyWallet } from '@/features/wallet/data-access/use-timely-wallet'
 import { formatError } from '@/features/wallet/util/format-error'
@@ -83,14 +85,20 @@ export function TimelyFeatureSettings() {
           onPress={() => router.push('/settings/apps')}
         />
         <NavRow
-          detail={
-            state
-              ? `±${pctText(state.thresholdPct)}%${state.windowEnabled ? ` · open daily at ${clock(state.windowStartMinute)} for ${state.windowDurationMinutes} min` : ''}`
-              : undefined
-          }
+          detail={state ? ruleShortLabel(rulesOf(state)) : undefined}
           icon="pulse-outline"
           label="Rule"
           onPress={() => router.push('/settings/rule')}
+        />
+        <NavRow
+          detail={
+            state?.strictActive
+              ? `On · ${leftText(state.strictUntil, state.now)} left${state.strictSignature ? ' · signed' : ''}`
+              : 'No “Open anyway” until a time you pick'
+          }
+          icon="lock-closed-outline"
+          label="Strict mode"
+          onPress={() => router.push('/strict')}
         />
         <NavRow
           detail={state?.a11yEnabled ? 'Accessibility is on' : 'Accessibility is off: no Pause card'}
@@ -104,9 +112,7 @@ export function TimelyFeatureSettings() {
         <Txt role="strong">Wallet</Txt>
         {owner ? (
           <>
-            <Txt role="body">
-              Watching <Text className="font-mono">{shortAddress(owner)}</Text>
-            </Txt>
+            <SeekerWalletTag address={owner} />
             <Action
               busy={busy}
               label="Disconnect and watch SOL only"

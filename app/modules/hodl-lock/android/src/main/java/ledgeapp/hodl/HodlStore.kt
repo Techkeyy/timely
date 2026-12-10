@@ -58,9 +58,72 @@ object HodlStore {
 
   fun setLockedPackages(c: Context, v: Collection<String>) = prefs(c).edit().putStringSet("lockedPackages", v.toSet()).apply()
 
+  /** Legacy single threshold (B6). Read only to migrate into rules; kept in step for old readers. */
   fun thresholdPct(c: Context): Float = prefs(c).getFloat("thresholdPct", 5f)
 
-  fun setThresholdPct(c: Context, v: Float) = prefs(c).edit().putFloat("thresholdPct", v).apply()
+  /** Diagnostics / old API: a symmetric bag rule, keeping the other conditions. */
+  fun setThresholdPct(c: Context, v: Float) {
+    val pct = v.toDouble().coerceIn(0.0, 100.0)
+    prefs(c).edit().putFloat("thresholdPct", pct.toFloat()).apply()
+    setRules(c, rules(c).copy(bagUpPct = pct, bagDownPct = pct))
+  }
+
+  // --- Rules (see HodlRules) ---
+
+  /** The user's rule. Before B7 there was only thresholdPct: it becomes bag up = bag down = threshold. */
+  fun rules(c: Context): Rules {
+    val raw = prefs(c).getString("rulesJson", null)
+    if (raw != null) {
+      try {
+        return HodlRules.fromJson(raw)
+      } catch (ignored: Exception) {
+        // fall through to the migrated default
+      }
+    }
+    val t = thresholdPct(c).toDouble()
+    return Rules(bagUpPct = t, bagDownPct = t, coinMoves = emptyList(), priceCrosses = emptyList())
+  }
+
+  fun setRules(c: Context, r: Rules) {
+    val legacy = (r.bagUpPct ?: r.bagDownPct)?.toFloat()
+    val edit = prefs(c).edit().putString("rulesJson", HodlRules.toJson(r).toString())
+    if (legacy != null) edit.putFloat("thresholdPct", legacy)
+    edit.apply()
+  }
+
+  /** Last known boolean per condition id (edge trigger). Absent = unknown / re-armed. */
+  fun ruleState(c: Context): JSONObject =
+    try {
+      JSONObject(prefs(c).getString("ruleState", null) ?: "{}")
+    } catch (e: Exception) {
+      JSONObject()
+    }
+
+  fun setRuleState(c: Context, v: JSONObject) = prefs(c).edit().putString("ruleState", v.toString()).apply()
+
+  /** Re-arm every condition (Lock again from now, a new wallet). */
+  fun clearRuleState(c: Context) = prefs(c).edit().remove("ruleState").apply()
+
+  // --- Why it opened ---
+
+  fun lastUnlockText(c: Context): String? = prefs(c).getString("lastUnlockText", null)
+
+  fun lastUnlockAt(c: Context): Long = prefs(c).getLong("lastUnlockAt", 0L)
+
+  fun setLastUnlock(c: Context, text: String, at: Long) =
+    prefs(c).edit().putString("lastUnlockText", text).putLong("lastUnlockAt", at).apply()
+
+  // --- Strict mode ---
+
+  fun strictUntil(c: Context): Long = prefs(c).getLong("strictUntil", 0L)
+
+  /** Base58 signature of the pledge (MWA signMessage), or null when strict was turned on unsigned. */
+  fun strictSignature(c: Context): String? = prefs(c).getString("strictSignature", null)
+
+  fun isStrict(c: Context, now: Long = System.currentTimeMillis()): Boolean = strictUntil(c) > now
+
+  fun setStrict(c: Context, until: Long, signature: String?) =
+    prefs(c).edit().putLong("strictUntil", until).putString("strictSignature", signature).apply()
 
   fun lockEnabled(c: Context): Boolean = prefs(c).getBoolean("lockEnabled", false)
 
@@ -182,7 +245,15 @@ object HodlStore {
   /** The last bag as normalized JSON (see writeBag). Read by the card and passed to the RN screens. */
   fun lastBagJson(c: Context): String? = prefs(c).getString("lastBag", null)
 
-  fun setLastBag(c: Context, holdings: List<Holding>, totalUsd: Double, asOf: String, solOnly: Boolean, other: JSONObject?) {
+  fun setLastBag(
+    c: Context,
+    holdings: List<Holding>,
+    totalUsd: Double,
+    asOf: String,
+    solOnly: Boolean,
+    other: JSONObject?,
+    market: List<MarketCoin> = emptyList(),
+  ) {
     val arr = JSONArray()
     for (h in holdings.take(BAG_MAX_HOLDINGS)) {
       val o =
@@ -204,6 +275,7 @@ object HodlStore {
         .put("holdingCount", holdings.size)
         .put("holdings", arr)
     if (other != null) bag.put("other", other)
+    bag.put("market", HodlRules.marketToJson(market))
     prefs(c).edit().putString("lastBag", bag.toString()).apply()
   }
 
@@ -230,6 +302,16 @@ object HodlStore {
         )
       }
       out
+    } catch (e: Exception) {
+      emptyList()
+    }
+  }
+
+  /** BTC/ETH/SOL market signals from the last check (empty when the proxy didn't send them). */
+  fun lastMarket(c: Context): List<MarketCoin> {
+    val raw = lastBagJson(c) ?: return emptyList()
+    return try {
+      HodlRules.parseMarket(JSONObject(raw).optJSONArray("market"))
     } catch (e: Exception) {
       emptyList()
     }

@@ -1,0 +1,185 @@
+import { useState } from 'react'
+import { Text, View } from 'react-native'
+
+import { Hodl } from '../../../modules/hodl-lock'
+import { shortAddress } from '@/features/timely/format'
+import {
+  encodePledge,
+  getPledge,
+  leftText,
+  pledgeText,
+  signatureFromSigned,
+  startStrict,
+  type StrictChoiceKey,
+  strictChoices,
+  whenText,
+} from '@/features/timely/strict'
+import { Action, Chip, Eyebrow, Notice, Page, Panel, Txt } from '@/features/timely/ui'
+import { isWalletCancel } from '@/features/timely/use-connect'
+import { useTimelyState } from '@/features/timely/use-timely-state'
+import { useTimelyWallet } from '@/features/wallet/data-access/use-timely-wallet'
+import { formatError } from '@/features/wallet/util/format-error'
+
+export function TimelyFeatureStrict() {
+  const { refresh, state } = useTimelyState(15_000)
+  const wallet = useTimelyWallet()
+  const [pick, setPick] = useState<StrictChoiceKey>('evening')
+  const [busy, setBusy] = useState<'sign' | 'plain' | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const [done, setDone] = useState<string | null>(null)
+
+  if (!Hodl || !state) {
+    return (
+      <Page>
+        <Notice tone="error">This build doesn’t include Timely’s lock, so strict mode isn’t available.</Notice>
+      </Page>
+    )
+  }
+
+  const now = state.now
+  const active = state.strictActive
+  const choices = strictChoices(state, now).filter((c) => !active || c.untilMs > state.strictUntil)
+  const choice = choices.find((c) => c.key === pick) ?? choices[0] ?? null
+  const apps = state.lockedPackages
+  const text = choice ? pledgeText(apps, choice.untilMs, now) : ''
+  const account = wallet.account ? String(wallet.account.address) : null
+  const pledge = active ? getPledge() : null
+
+  const turnOn = async (sign: boolean) => {
+    if (!choice) return
+    setError(null)
+    setDone(null)
+    setBusy(sign ? 'sign' : 'plain')
+    try {
+      let signature: string | null = null
+      if (sign) {
+        const signed = await wallet.signMessages(encodePledge(text))
+        signature = signatureFromSigned(signed)
+        if (!signature) throw new Error('The wallet returned no signature.')
+      }
+      const ok = startStrict({ signature, signedBy: sign ? account : null, text, untilMs: choice.untilMs })
+      if (!ok) {
+        setError('Strict mode is already on until later than that. It can be extended, not shortened.')
+        return
+      }
+      setDone(sign ? 'Signed. Strict mode is on.' : 'Strict mode is on, not signed.')
+    } catch (e) {
+      setError(
+        isWalletCancel(e)
+          ? 'The wallet closed before you signed. Nothing changed.'
+          : `Couldn’t sign: ${formatError(e)}`,
+      )
+    } finally {
+      setBusy(null)
+      refresh()
+    }
+  }
+
+  return (
+    <Page>
+      {active ? (
+        <View className="gap-2">
+          <Eyebrow>Strict mode is on</Eyebrow>
+          <Txt accessibilityRole="header" role="display">
+            Until {whenText(state.strictUntil, now)}
+          </Txt>
+          <Txt role="muted">{leftText(state.strictUntil, now)} left.</Txt>
+        </View>
+      ) : (
+        <View className="gap-2">
+          <Eyebrow>Strict mode</Eyebrow>
+          <Txt accessibilityRole="header" role="display">
+            Make opening them anyway harder.
+          </Txt>
+          <Txt role="muted">
+            While strict mode is on, the Pause card has no “Open anyway”. There’s only an emergency open, which waits 3
+            minutes first. You sign a short pledge with your wallet so it counts.
+          </Txt>
+        </View>
+      )}
+
+      {active ? (
+        <Panel>
+          <Txt role="caption">Your pledge</Txt>
+          <Text className="font-display-regular text-2xl leading-8 text-foreground">
+            {pledge && pledge.untilMs === state.strictUntil ? pledge.text : pledgeText(apps, state.strictUntil, now)}
+          </Text>
+          {state.strictSignature ? (
+            <Text className="font-mono text-[13px] text-muted">
+              Signed{pledge?.signedBy ? ` by ${shortAddress(pledge.signedBy)}` : ''} ·{' '}
+              {shortAddress(state.strictSignature)}
+            </Text>
+          ) : (
+            <Text className="font-mono text-[13px] text-muted">Not signed</Text>
+          )}
+        </Panel>
+      ) : null}
+
+      <View className="gap-2">
+        <Txt role="strong">What still opens your apps</Txt>
+        <Txt role="body">• Your rule. When the market moves past it, your apps open as usual.</Txt>
+        <Txt role="body">• Your daily open window, if you have one.</Txt>
+        <Txt role="body">• Emergency open on the card, after a 3-minute wait.</Txt>
+        <Txt role="body">• If Timely can’t check prices, it lets you in rather than keep you out.</Txt>
+      </View>
+
+      {choices.length > 0 ? (
+        <View className="gap-3">
+          <Txt role="title">{active ? 'Extend it' : 'Until when?'}</Txt>
+          <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
+            {choices.map((c) => (
+              <Chip key={c.key} label={c.label} onPress={() => setPick(c.key)} selected={choice?.key === c.key} />
+            ))}
+          </View>
+
+          <View className="gap-3 rounded-2xl border border-border bg-surface p-5">
+            <Text className="font-mono text-xs uppercase tracking-[2.5px] text-muted">The pledge</Text>
+            <Text accessibilityLiveRegion="polite" className="font-display-regular text-2xl leading-8 text-foreground">
+              {text}
+            </Text>
+            <Txt role="caption">
+              Signing only proves this wallet agreed to the text. It doesn’t move funds or approve a transaction.
+            </Txt>
+          </View>
+
+          {account ? (
+            <>
+              <Action
+                busy={busy === 'sign'}
+                disabled={busy != null}
+                icon="create-outline"
+                label="Sign pledge in wallet"
+                onPress={() => void turnOn(true)}
+              />
+              <Action
+                busy={busy === 'plain'}
+                disabled={busy != null}
+                label="Turn on without signing"
+                onPress={() => void turnOn(false)}
+                variant="quiet"
+              />
+            </>
+          ) : (
+            <>
+              <Action
+                busy={busy === 'plain'}
+                disabled={busy != null}
+                label={active ? 'Extend (not signed)' : 'Turn on strict mode'}
+                onPress={() => void turnOn(false)}
+              />
+              <Txt role="caption">No wallet is connected, so this pledge won’t be signed.</Txt>
+            </>
+          )}
+        </View>
+      ) : null}
+
+      {done ? <Notice>{done}</Notice> : null}
+      {error ? <Notice tone="error">{error}</Notice> : null}
+
+      <Txt role="caption">
+        Strict mode can’t be shortened once it’s on. Turning off Timely’s accessibility setting in Android still turns
+        the Pause card off.
+      </Txt>
+    </Page>
+  )
+}

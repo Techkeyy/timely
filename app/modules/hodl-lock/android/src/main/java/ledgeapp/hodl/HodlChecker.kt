@@ -1,9 +1,13 @@
 package ledgeapp.hodl
 
+import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
+import android.graphics.drawable.Icon
+import android.net.Uri
 import android.os.Build
 import java.net.HttpURLConnection
 import java.net.URL
@@ -12,9 +16,9 @@ import java.util.Locale
 import org.json.JSONObject
 
 /**
- * One check: fetch the user's bag (or the SOL price when no wallet is connected), store it,
- * compute the move since lock from the snapshot, and lift the lock for 10 minutes when the move
- * passes the user's rule.
+ * One check: fetch the user's bag (or the SOL price when no wallet is connected) plus the BTC/ETH/SOL
+ * market signals, store them, compute the move since lock from the snapshot, evaluate the rule
+ * (HodlRules, ANY-of, edge-triggered) and lift the lock for 10 minutes when a condition fires.
  */
 object HodlChecker {
   // Same proxy as the app (EXPO_PUBLIC_PROXY_URL default). Keys live only in the proxy.
@@ -29,6 +33,7 @@ object HodlChecker {
       val now = System.currentTimeMillis()
       val owner = HodlStore.owner(c)
       val holdings: List<Holding>
+      val market: List<MarketCoin>
       if (owner != null) {
         val url =
           "$PROXY/api/bag?owner=" + URLEncoder.encode(owner, "UTF-8") + "&src=timely&t=$now"
@@ -37,15 +42,18 @@ object HodlChecker {
         val reported = json.optDouble("totalUsd", Double.NaN)
         val total = if (reported.isNaN() || reported.isInfinite()) holdings.sumOf { it.usd } else reported
         val asOf = json.optString("asOf", "")
-        HodlStore.setLastBag(c, holdings, total, asOf, solOnly = false, other = json.optJSONObject("other"))
+        market = HodlRules.parseMarket(json.optJSONArray("market"))
+        HodlStore.setLastBag(c, holdings, total, asOf, solOnly = false, other = json.optJSONObject("other"), market = market)
         HodlStore.setLastUsd(c, total)
         HodlStore.log(c, "check_ok", String.format(Locale.US, "bag=%.2f n=%d", total, holdings.size))
       } else {
         val json = JSONObject(httpGet("$PROXY/api/price?src=timely&t=$now", timeoutMs))
         val price = json.getDouble("solUsd")
         if (price.isNaN() || price <= 0.0) throw IllegalStateException("bad price $price")
-        holdings = listOf(Holding(HodlStore.SOL_MINT, "SOL", "Solana", 1.0, price, price, null))
-        HodlStore.setLastBag(c, holdings, price, "", solOnly = true, other = null)
+        market = HodlRules.parseMarket(json.optJSONArray("market"))
+        val solChange = market.firstOrNull { it.id == "solana" }?.change24hPct
+        holdings = listOf(Holding(HodlStore.SOL_MINT, "SOL", "Solana", 1.0, price, price, solChange))
+        HodlStore.setLastBag(c, holdings, price, "", solOnly = true, other = null, market = market)
         HodlStore.setLastUsd(c, price)
         HodlStore.log(c, "check_ok", String.format(Locale.US, "sol=%.4f", price))
       }
@@ -64,11 +72,19 @@ object HodlChecker {
       HodlStore.setLastCheckAt(c, now)
       HodlStore.setLastError(c, null)
 
-      val threshold = HodlStore.thresholdPct(c)
-      if (move != null && HodlStore.lockEnabled(c) && Math.abs(move) >= threshold && now > HodlStore.unlockedUntil(c)) {
-        HodlStore.setUnlockedUntil(c, now + HodlStore.UNLOCK_MS)
-        HodlStore.log(c, "unlock", String.format(Locale.US, "move=%+.2f%% threshold=%.1f%%", move, threshold))
-        notifyUnlock(c, move, owner == null)
+      HodlEvents.recordBag(c, HodlStore.lastUsd(c), move)
+
+      val fired = HodlRules.evaluate(c, HodlStore.rules(c), move, holdings, market, solOnly = owner == null)
+      if (fired.isNotEmpty()) {
+        val why = fired[0].text
+        HodlStore.log(c, "rule_fired", fired.joinToString(";") { it.id })
+        if (HodlStore.lockEnabled(c)) {
+          HodlStore.setUnlockedUntil(c, now + HodlStore.UNLOCK_MS)
+          HodlStore.setLastUnlock(c, why, now)
+          HodlStore.log(c, "unlock", why)
+          HodlEvents.record(c, "auto_unlock", mapOf("text" to why))
+          notifyUnlock(c, why, owner != null)
+        }
       }
       true
     } catch (e: Exception) {
@@ -148,7 +164,18 @@ object HodlChecker {
     return (if (v < 0) "−" else "+") + body + "%"
   }
 
-  private fun notifyUnlock(c: Context, move: Double, solOnly: Boolean) {
+  /** Opens Timely at a deep link (scheme "timely", e.g. timely://home, timely://exit). */
+  fun deepLinkIntent(c: Context, path: String): Intent =
+    Intent(Intent.ACTION_VIEW, Uri.parse("timely://$path"))
+      .setPackage(c.packageName)
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+
+  private fun pendingFlags(): Int =
+    if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    else PendingIntent.FLAG_UPDATE_CURRENT
+
+  /** "Timely: SOL fell 6.1% in 24h (CoinGecko) · trading apps open for 10 min", tap → home, action → Move to USDC. */
+  private fun notifyUnlock(c: Context, why: String, canExit: Boolean) {
     try {
       val manager = c.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
       val builder =
@@ -158,27 +185,34 @@ object HodlChecker {
               NotificationChannel(ALERT_CHANNEL_ID, "Timely: apps opened", NotificationManager.IMPORTANCE_DEFAULT),
             )
           }
-          android.app.Notification.Builder(c, ALERT_CHANNEL_ID)
+          Notification.Builder(c, ALERT_CHANNEL_ID)
         } else {
           @Suppress("DEPRECATION")
-          android.app.Notification.Builder(c)
+          Notification.Builder(c)
         }
-      val what = if (solOnly) "SOL" else "Your bag"
+      val text = "$why · trading apps open for 10 min"
       builder
         .setContentTitle("Timely")
-        .setContentText("$what moved ${signedPct(move)} · trading apps open for 10 min")
+        .setContentText(text)
+        .setStyle(Notification.BigTextStyle().bigText(text))
         .setSmallIcon(c.applicationInfo.icon)
         .setAutoCancel(true)
-      val launch = c.packageManager.getLaunchIntentForPackage(c.packageName)
-      if (launch != null) {
-        val flags =
-          if (Build.VERSION.SDK_INT >= 23) PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-          else PendingIntent.FLAG_UPDATE_CURRENT
-        builder.setContentIntent(PendingIntent.getActivity(c, 0, launch, flags))
+        .setContentIntent(PendingIntent.getActivity(c, REQ_HOME, deepLinkIntent(c, "home"), pendingFlags()))
+      if (canExit) {
+        val exit = PendingIntent.getActivity(c, REQ_EXIT, deepLinkIntent(c, "exit"), pendingFlags())
+        if (Build.VERSION.SDK_INT >= 23) {
+          builder.addAction(Notification.Action.Builder(Icon.createWithResource(c, c.applicationInfo.icon), "Move to USDC", exit).build())
+        } else {
+          @Suppress("DEPRECATION")
+          builder.addAction(c.applicationInfo.icon, "Move to USDC", exit)
+        }
       }
       manager.notify(ALERT_NOTIFICATION_ID, builder.build())
     } catch (ignored: Exception) {
       // POST_NOTIFICATIONS may not be granted; the unlock itself already happened.
     }
   }
+
+  private const val REQ_HOME = 41
+  private const val REQ_EXIT = 42
 }

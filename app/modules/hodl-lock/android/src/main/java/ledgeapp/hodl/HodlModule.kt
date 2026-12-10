@@ -10,6 +10,7 @@ import android.os.Build
 import android.provider.Settings
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import org.json.JSONObject
 
 class HodlModule : Module() {
   private val ctx: Context
@@ -53,10 +54,51 @@ class HodlModule : Module() {
       HodlStore.log(ctx, "set_locked", packages.joinToString(","))
     }
 
+    // Old single-threshold API (Diagnostics): bag up = bag down = pct, other conditions kept.
     Function("setThreshold") { pct: Double ->
       HodlStore.setThresholdPct(ctx, pct.toFloat())
       HodlStore.log(ctx, "set_threshold", pct.toString())
     }
+
+    // Rule JSON: {bagUpPct, bagDownPct, coinMoves[], priceCrosses[], window?{enabled,startMinute,durationMin}}.
+    // Returns the stored (normalized) rule as JSON, same shape as getRules.
+    Function("setRules") { json: String ->
+      val c = ctx
+      val o = JSONObject(json)
+      HodlStore.setRules(c, HodlRules.fromJson(json))
+      o.optJSONObject("window")?.let { w ->
+        HodlStore.setWindow(
+          c,
+          w.optBoolean("enabled", HodlStore.windowEnabled(c)),
+          w.optInt("startMinute", HodlStore.windowStartMinute(c)),
+          w.optInt("durationMin", HodlStore.windowDurationMinutes(c)),
+        )
+      }
+      HodlStore.log(c, "set_rules", HodlRules.describe(HodlStore.rules(c), HodlStore.owner(c) == null))
+      rulesJson(c)
+    }
+
+    Function("getRules") { rulesJson(ctx) }
+
+    // Strict mode until untilMs (epoch ms; 0 or past = off). While strict is running it can be
+    // extended but not shortened: returns false and changes nothing.
+    Function("setStrict") { untilMs: Double, signature: String? ->
+      val c = ctx
+      val now = System.currentTimeMillis()
+      val until = if (untilMs.isNaN() || untilMs.isInfinite()) 0L else untilMs.toLong()
+      if (HodlStore.isStrict(c, now) && until < HodlStore.strictUntil(c)) {
+        HodlStore.log(c, "strict_refused", "until=$until")
+        false
+      } else {
+        HodlStore.setStrict(c, until, signature?.trim()?.takeIf { it.isNotEmpty() })
+        HodlStore.log(c, "strict", "until=$until signed=${signature != null}")
+        true
+      }
+    }
+
+    Function("getStats") { sinceMs: Double -> HodlEvents.stats(ctx, sinceMs.toLong()).toString() }
+
+    Function("getBagHistory") { sinceMs: Double -> HodlEvents.bagHistory(ctx, sinceMs.toLong()).toString() }
 
     Function("setEnabled") { enabled: Boolean ->
       HodlStore.setLockEnabled(ctx, enabled)
@@ -71,6 +113,8 @@ class HodlModule : Module() {
         // A different wallet (or SOL only) means a different bag: start a new lock from the next check.
         HodlStore.clearSnapshot(c)
         HodlStore.clearLastBag(c)
+        HodlStore.clearRuleState(c)
+        HodlEvents.clearBagHistory(c)
         HodlStore.setLastCheckAt(c, 0L)
         HodlStore.setUnlockedUntil(c, 0L)
         HodlStore.log(c, "set_owner", next ?: "none")
@@ -80,6 +124,7 @@ class HodlModule : Module() {
     AsyncFunction("lockNow") {
       val c = ctx
       HodlStore.clearSnapshot(c)
+      HodlStore.clearRuleState(c)
       HodlStore.setUnlockedUntil(c, 0L)
       HodlStore.log(c, "lock_now")
       HodlChecker.check(c)
@@ -89,6 +134,7 @@ class HodlModule : Module() {
     Function("resetBaseline") {
       val c = ctx
       HodlStore.clearSnapshot(c)
+      HodlStore.clearRuleState(c)
       HodlStore.setUnlockedUntil(c, 0L)
       HodlStore.log(c, "reset_baseline")
     }
@@ -116,6 +162,7 @@ class HodlModule : Module() {
       val c = ctx
       val now = System.currentTimeMillis()
       val a11y = isAccessibilityEnabled(c)
+      val rules = HodlStore.rules(c)
       mapOf(
         "lockEnabled" to HodlStore.lockEnabled(c),
         "watcherRunning" to HodlWatcherService.running,
@@ -124,7 +171,15 @@ class HodlModule : Module() {
         "owner" to HodlStore.owner(c),
         "bagJson" to HodlStore.lastBagJson(c),
         "movePct" to HodlStore.movePct(c),
-        "thresholdPct" to HodlStore.thresholdPct(c).toDouble(),
+        "thresholdPct" to (rules.bagUpPct ?: rules.bagDownPct ?: 0.0),
+        "rulesJson" to rulesJson(c),
+        "ruleText" to HodlRules.describe(rules, HodlStore.owner(c) == null),
+        "lastUnlockText" to HodlStore.lastUnlockText(c),
+        "lastUnlockAt" to HodlStore.lastUnlockAt(c).toDouble(),
+        "strictUntil" to HodlStore.strictUntil(c).toDouble(),
+        "strictActive" to HodlStore.isStrict(c, now),
+        "strictSignature" to HodlStore.strictSignature(c),
+        "openAnywayToday" to HodlEvents.openAnywayToday(c),
         "windowEnabled" to HodlStore.windowEnabled(c),
         "windowStartMinute" to HodlStore.windowStartMinute(c),
         "windowDurationMinutes" to HodlStore.windowDurationMinutes(c),
@@ -170,6 +225,17 @@ class HodlModule : Module() {
       )
     }
   }
+
+  private fun rulesJson(c: Context): String =
+    HodlRules.toJson(HodlStore.rules(c))
+      .put(
+        "window",
+        JSONObject()
+          .put("enabled", HodlStore.windowEnabled(c))
+          .put("startMinute", HodlStore.windowStartMinute(c))
+          .put("durationMin", HodlStore.windowDurationMinutes(c)),
+      )
+      .toString()
 
   private fun isAccessibilityEnabled(c: Context): Boolean {
     val enabled = Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false

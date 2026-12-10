@@ -30,6 +30,7 @@ class HodlAccessibilityService : AccessibilityService() {
       lastPkg = pkg
       lastLaunchAt = now
       HodlStore.log(this, "window_open", "pkg=$pkg")
+      HodlEvents.record(this, "window_open", mapOf("pkg" to pkg))
       return
     }
 
