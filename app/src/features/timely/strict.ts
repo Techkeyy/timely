@@ -35,7 +35,7 @@ export interface StrictChoice {
   untilMs: number
 }
 
-const atMinute = (now: number, minuteOfDay: number) => {
+export const atMinute = (now: number, minuteOfDay: number) => {
   const d = new Date(now)
   d.setHours(Math.floor(minuteOfDay / 60), minuteOfDay % 60, 0, 0)
   let t = d.getTime()

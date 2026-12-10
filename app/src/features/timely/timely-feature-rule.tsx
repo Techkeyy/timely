@@ -3,9 +3,10 @@ import { useState } from 'react'
 import { Text, View } from 'react-native'
 
 import { Hodl, type Rules } from '../../../modules/hodl-lock'
-import { RULE_PRESETS, WINDOW_DURATIONS, WINDOW_HOURS } from '@/features/timely/config'
+import { RULE_PRESETS, WINDOW_HOURS } from '@/features/timely/config'
 import { clock } from '@/features/timely/format'
 import { RuleBuilder } from '@/features/timely/rule-builder'
+import { DurationStepper, TimeStepper } from '@/features/timely/time-stepper'
 import { isValidRule, presetOf, presetRules, readRules, ruleSummary, saveRules } from '@/features/timely/rules'
 import { RuleLines } from '@/features/timely/rule-view'
 import { whenText } from '@/features/timely/strict'
@@ -30,6 +31,8 @@ export function TimelyFeatureRule({ mode }: { mode: 'onboarding' | 'settings' })
   const { bag, state } = useTimelyState()
   const [rules, setRules] = useState<Rules>(readRules)
   const [custom, setCustom] = useState(() => presetOf(rules) == null)
+  const [pickTime, setPickTime] = useState(false)
+  const customStart = pickTime || !(WINDOW_HOURS as readonly number[]).includes(rules.window.startMinute / 60)
 
   const solOnly = bag ? bag.solOnly : (state?.owner ?? null) == null
   const valid = isValidRule(rules)
@@ -140,24 +143,26 @@ export function TimelyFeatureRule({ mode }: { mode: 'onboarding' | 'settings' })
                 <Chip
                   key={h}
                   label={clock(h * 60)}
-                  onPress={() => setWindow({ startMinute: h * 60 })}
-                  selected={rules.window.startMinute === h * 60}
+                  onPress={() => {
+                    setPickTime(false)
+                    setWindow({ startMinute: h * 60 })
+                  }}
+                  selected={!customStart && rules.window.startMinute === h * 60}
                 />
               ))}
+              <Chip label="Pick a time" onPress={() => setPickTime(true)} selected={customStart} />
             </View>
+            {customStart ? (
+              <TimeStepper
+                caption="every day"
+                minuteOfDay={rules.window.startMinute}
+                onChange={(m) => setWindow({ startMinute: m })}
+              />
+            ) : null}
             <View className="pt-1">
               <Eyebrow>For</Eyebrow>
             </View>
-            <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
-              {WINDOW_DURATIONS.map((d) => (
-                <Chip
-                  key={d}
-                  label={`${d} min`}
-                  onPress={() => setWindow({ durationMin: d })}
-                  selected={rules.window.durationMin === d}
-                />
-              ))}
-            </View>
+            <DurationStepper onChange={(d) => setWindow({ durationMin: d })} value={rules.window.durationMin} />
           </View>
         ) : null}
       </View>

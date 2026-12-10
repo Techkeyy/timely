@@ -4,6 +4,7 @@ import { Text, View } from 'react-native'
 import { Hodl } from '../../../modules/hodl-lock'
 import { shortAddress } from '@/features/timely/format'
 import {
+  atMinute,
   encodePledge,
   getPledge,
   leftText,
@@ -14,6 +15,7 @@ import {
   strictChoices,
   whenText,
 } from '@/features/timely/strict'
+import { TimeStepper } from '@/features/timely/time-stepper'
 import { Action, Chip, Dot, Eyebrow, Notice, Num, Page, Panel, Txt } from '@/features/timely/ui'
 import { isWalletCancel } from '@/features/timely/use-connect'
 import { useTimelyState } from '@/features/timely/use-timely-state'
@@ -30,7 +32,12 @@ const STILL_OPENS = [
 export function TimelyFeatureStrict() {
   const { refresh, state } = useTimelyState(15_000)
   const wallet = useTimelyWallet()
-  const [pick, setPick] = useState<StrictChoiceKey>('evening')
+  const [pick, setPick] = useState<StrictChoiceKey | 'custom'>('evening')
+  // Custom end time, as a minute of the day; defaults to two hours from now, on the quarter hour.
+  const [customMinute, setCustomMinute] = useState(() => {
+    const d = new Date(Date.now() + 2 * 60 * 60_000)
+    return (d.getHours() * 60 + Math.ceil(d.getMinutes() / 15) * 15) % (24 * 60)
+  })
   const [busy, setBusy] = useState<'sign' | 'plain' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<string | null>(null)
@@ -45,8 +52,15 @@ export function TimelyFeatureStrict() {
 
   const now = state.now
   const active = state.strictActive
+  const customUntil = atMinute(now, customMinute)
+  const customOk = !active || customUntil > state.strictUntil
   const choices = strictChoices(state, now).filter((c) => !active || c.untilMs > state.strictUntil)
-  const choice = choices.find((c) => c.key === pick) ?? choices[0] ?? null
+  const choice =
+    pick === 'custom'
+      ? customOk
+        ? { key: 'custom' as const, label: 'Pick a time', untilMs: customUntil }
+        : null
+      : (choices.find((c) => c.key === pick) ?? choices[0] ?? null)
   const apps = state.lockedPackages
   const text = choice ? pledgeText(apps, choice.untilMs, now) : ''
   const account = wallet.account ? String(wallet.account.address) : null
@@ -142,9 +156,24 @@ export function TimelyFeatureStrict() {
           <Txt role="title">{active ? 'Extend it' : 'Until when?'}</Txt>
           <View accessibilityRole="radiogroup" className="flex-row flex-wrap gap-2">
             {choices.map((c) => (
-              <Chip key={c.key} label={c.label} onPress={() => setPick(c.key)} selected={choice?.key === c.key} />
+              <Chip key={c.key} label={c.label} onPress={() => setPick(c.key)} selected={pick === c.key} />
             ))}
+            <Chip label="Pick a time" onPress={() => setPick('custom')} selected={pick === 'custom'} />
           </View>
+          {pick === 'custom' ? (
+            <View className="gap-2">
+              <TimeStepper
+                caption={`until ${whenText(customUntil, now)}`}
+                minuteOfDay={customMinute}
+                onChange={setCustomMinute}
+              />
+              {!customOk ? (
+                <Txt role="caption">
+                  Strict mode can only be extended. Pick a time after {whenText(state.strictUntil, now)}.
+                </Txt>
+              ) : null}
+            </View>
+          ) : null}
 
           <View className="gap-3 rounded-[20px] bg-surface-secondary p-5">
             <Eyebrow>The pledge</Eyebrow>
