@@ -148,9 +148,9 @@ The app talks to `https://ledge-proxy.vercel.app` by default (the proxy's origin
 
 ## How CoinGecko API is used
 
-Coingecko is the core, not a widget. Timely's whole decision is a price question: did this person's bag really move? That needs prices for whatever the wallet holds, including long-tail SPL tokens that never reach the top 100. The bag uses CoinGecko's **onchain** endpoints (`/onchain/simple/networks/solana/token_price` and `/onchain/networks/solana/tokens/multi`) to price any Solana mint with a pool, and `/simple/price` for the BTC/ETH/SOL market line and the coin-move rules. Missing prices are left out of the move, never counted as zero.
+CoinGecko is the core, not a widget. Timely's whole decision is a price question: did this person's bag really move? That needs prices for whatever the wallet holds, including long-tail SPL tokens that never reach the top 100. The bag uses CoinGecko's **onchain** endpoints (`/onchain/simple/networks/solana/token_price` and `/onchain/networks/solana/tokens/multi`) to price any Solana mint with a pool, and `/simple/price` for the BTC/ETH/SOL market line and the coin-move rules. Missing prices are left out of the move, never counted as zero.
 
-All Coingecko calls go through the proxy (`proxy/lib/cg.ts`), so no API key ships in the APK or sits in the repo ([`proxy/.env.example`](proxy/.env.example) shows the only, optional, variable). Every screen that shows a price says "Data by CoinGecko" with the time it was checked, and so does the notification text.
+All CoinGecko calls go through the proxy (`proxy/lib/cg.ts`), so no API key ships in the APK or sits in the repo ([`proxy/.env.example`](proxy/.env.example) shows the only, optional, variable). Every screen that shows a price says "Data by CoinGecko" with the time it was checked, and so does the notification text.
 
 ## How Solana Mobile is used
 
