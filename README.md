@@ -2,7 +2,7 @@
 
 **Your trading apps wait while your Solana bag is quiet. When the market really moves, they open.**
 
-**[Website](https://gettimely.vercel.app)** · [Screenshots](#what-it-looks-like) · [How I tried to break it](#how-i-tried-to-break-it) · [Mainnet proof](https://solscan.io/tx/45k6fZf9mmBnBDhRkUDGR2axBVjZmrgy95DggVUzip1eezcaEVUcdDhHmUdkBFNQVHreU9eZ9UikGph75qt1JiWp)
+**[Download for judges](https://github.com/Techkeyy/timely/releases/latest/download/timely-judge.apk)** · **[Website](https://gettimely.vercel.app)** · [Judge walkthrough](#judge-walkthrough-3-minutes) · [Screenshots](#what-it-looks-like) · [How I tried to break it](#how-i-tried-to-break-it) · [Mainnet proof](https://solscan.io/tx/45k6fZf9mmBnBDhRkUDGR2axBVjZmrgy95DggVUzip1eezcaEVUcdDhHmUdkBFNQVHreU9eZ9UikGph75qt1JiWp)
 
 Timely is an Android app for Solana Seeker and other Android phones, built for people who check Phantom, Jupiter and DEX Screener fifty times a day and trade because the app is open, not because anything happened.
 
@@ -10,7 +10,10 @@ Timely is an Android app for Solana Seeker and other Android phones, built for p
 
 Timely watches your real wallet with CoinGecko prices. While your bag is quiet, opening a trading app shows a Pause card first: your bag, how much it has moved since you locked, and the market. When the move crosses your rule, the apps open freely for ten minutes and a notification tells you why. You can always still get in, but it takes a reason and a few slow breaths, so opening the app is a choice instead of a reflex.
 
-<sub>Built for the CoinGecko × Solana Mobile "Long Tail: Seeker Mobile Apps with CoinGecko Data" track on Superteam Earn.</sub>
+<sub>Built for the CoinGecko × Solana Mobile "Long Tail: Seeker Mobile Apps with CoinGecko Data" track on Superteam Earn. Submitted to the Solana dApp Store on 11 Dec 2026 (in review).</sub>
+
+> **Judges: there are two APKs, and you want `timely-judge.apk`.**
+> The full app sees Phantom open through an Android Accessibility Service, and Google Play Protect blocks browser installs of any app that asks for accessibility. So the release has a **judge build** with that one service left out: it installs straight from your phone's browser, and wallet connect and sign, rules, notifications, Move to USDC and the real Pause card (via **Show me the card**) all work. The only thing it can't do is pause a real app, because that is exactly what the removed service does. The **full app** (`timely-release.apk`) is the same code with the service in; install it with `adb`. Details in [Try it](#try-it).
 
 ---
 
@@ -44,7 +47,7 @@ The missing piece is a lock that knows your portfolio:
 2. **Locks at a snapshot.** When you turn Timely on, it saves how much of each coin you hold and its price. The move is `Σ amount × price now / Σ amount × price at lock − 1`, so deposits and withdrawals never count as market moves.
 3. **Pauses the apps you pick, not just Phantom.** Choose any of the ten trading apps Timely knows: Phantom, Solflare, Backpack, Jupiter, DEX Screener, Binance, Coinbase, Bybit, OKX and Telegram. Wallets and DEX apps are ticked by default. An Android Accessibility Service sees when a paused app comes to the front and shows the native Pause card. On my Galaxy S10+ it appeared in 71 to 399 ms across five opens.
 4. **Opens them when your rule says so.** Rules are any-of conditions: bag up X%, bag down Y% (separate numbers), a coin moving X% in 24 hours, BTC/ETH/SOL crossing a price, and an optional daily window such as 20:00 for 15 minutes. Presets (Calm 10%, Normal 5%, Twitchy 3%) cover most people.
-5. **Tells you why.** When a rule fires, a notification says what moved ("SOL fell 6.1% in 24h, CoinGecko"), with a **Move to USDC** button.
+5. **Tells you why.** When a rule fires, a notification says what moved (on 10 Dec: "BTC fell 6.8% in 24h (CoinGecko) · trading apps open for 10 min"), with a **Move to USDC** button.
 6. **Adds friction, never a trap.** "Open anyway" asks for a reason, then a breathing countdown that grows with each open that day (10, 30, 60 s), then a 2 s hold. If data is stale or a check fails, Timely fails open.
 7. **Strict mode for the hard days.** You sign a pledge in your wallet ("I'm keeping Phantom paused until 22:00") and "Open anyway" disappears. Only a 3-minute emergency open remains. Strict can be extended, never shortened.
 8. **Moves to USDC in one approval.** The proxy asks Jupiter for unsigned swaps from your holdings to USDC, refuses any route with more than 3% price impact, keeps 0.02 SOL for fees, and checks your wallet is the only signer. You approve in your own wallet.
@@ -68,22 +71,31 @@ Everything Timely shows about prices comes from CoinGecko and says so on screen 
 
 ## Try it
 
-**Two APKs on the [latest release](https://github.com/Techkeyy/timely/releases/latest)** (Android, arm64, same app and signing key):
+Both APKs are on the [latest release](https://github.com/Techkeyy/timely/releases/latest). They are built by CI from the same commit, signed with the same release key, and share the package name `fun.timely.app`.
 
-| | Install | Pauses real apps? |
+| | `timely-judge.apk` (judge build) | `timely-release.apk` (full app) |
 |---|---|---|
-| **[`timely-judge.apk`](https://github.com/Techkeyy/timely/releases/latest/download/timely-judge.apk)** (for reviewers) | Straight from your phone's browser | No: **Show me the card** opens the same Pause card with live prices |
-| **[`timely-release.apk`](https://github.com/Techkeyy/timely/releases/latest/download/timely-release.apk)** (full app) | From a computer: `adb install timely-release.apk` | Yes |
+| **Install** | **From your phone's browser.** Tap the [download link](https://github.com/Techkeyy/timely/releases/latest/download/timely-judge.apk), open it, let Play Protect scan, tap Install | **From a computer:** `adb install timely-release.apk` (USB debugging on) |
+| **Wallet connect + sign (MWA)** | Yes | Yes |
+| **Bag priced by CoinGecko, rules, notifications** | Yes | Yes |
+| **Pause card** | Yes, opened by **Show me the card** | Yes, appears by itself when a paused app opens |
+| **Open anyway: reason + breathing** | Yes, on the card | Yes |
+| **Strict mode, Move to USDC, Insights** | Yes | Yes |
+| **Pauses real Phantom / Jupiter / DEX Screener** | No (that needs the Accessibility Service) | Yes |
+| **Android Accessibility permission** | Not requested | Requested |
 
-**Why two?** The full app uses an Accessibility Service to see Phantom open, and Google Play Protect's fraud protection blocks browser installs of apps that request accessibility (*"App blocked to protect your device"*, no way past it). The judge build leaves that service out, so it installs normally: on my Galaxy S10+ (11 Dec), Chrome download → Play Protect scan → *"This app looks safe"* → installed. Wallet connect and sign, your rule, notifications and Move to USDC work the same in both.
+**Why two builds?** Google Play Protect's enhanced fraud protection, now in 185 markets, blocks apps that request accessibility when they are installed from a browser, chat app or file manager. With the full APK my phone showed *"App blocked to protect your device"*, with no button to continue. That is a check on the permission, not on the app. The judge build removes only that one service from the manifest (`app/scripts/ci-judge-manifest.py`, and CI fails the build if it is still there) and sets `EXPO_PUBLIC_TIMELY_JUDGE=1` so setup leads to the demo card instead of the accessibility screen. Tested on my Galaxy S10+ on 11 Dec: Chrome download, Play Protect scan, *"This app looks safe"*, installed, demo card opened with live prices.
 
-> **Full app from a phone instead?** At your own choice: Play Store → Play Protect → settings → turn off *Scan apps with Play Protect*, install, turn it back on. On Android 13 and later Android then also asks you to *Allow restricted settings* (Settings → Apps → Timely → ⋮) before accessibility can be turned on. An adb install needs neither.
+> **Full app without a computer?** At your own choice: Play Store → Play Protect → settings → turn off *Scan apps with Play Protect*, install, then turn it back on. On Android 13 and later, Android also asks you to *Allow restricted settings* (Settings → Apps → Timely → ⋮) before accessibility can be turned on. An adb install needs neither.
 
-1. Connect your wallet (Phantom, Solflare or Backpack) and approve the sign-in message. It proves you own the wallet and moves nothing.
-2. Pick the apps to pause and a rule.
-3. Full app: turn on **Timely** in Android Settings → Accessibility (the app walks you there). Judge build: tap **Show me the card**.
+### Judge walkthrough (3 minutes)
 
-**No permission? You can still see it.** Home → **Show me the card** (or **Try the demo card** during setup) opens the real Pause card inside Timely, so a reviewer can try the whole flow without granting accessibility.
+1. **Install** `timely-judge.apk` from your phone's browser (above).
+2. **Connect** Phantom, Solflare or Backpack and approve the sign-in message (Sign in with Solana over Mobile Wallet Adapter). It moves nothing. Home then shows your real bag, every coin priced by CoinGecko with the time it was checked.
+3. **Pick a rule**, for example Twitchy (±3%), or Custom with "BTC falls 5% in 24h". Allow notifications.
+4. **Tap Show me the card.** This is the Pause card the full app puts in front of Phantom: your bag, the move since you locked, BTC and ETH today. Tap **Open anyway** to see the reason step and the breathing countdown.
+5. **Optional:** Strict mode signs a pledge message in your wallet (no funds move). Move to USDC builds a real Jupiter swap that you review and approve in your wallet, so only approve it with coins you mean to swap.
+6. **To see the card appear by itself over Phantom,** install the full app with adb, or look at the [Pause card screenshot](#what-it-looks-like), taken over a real Phantom launch.
 
 **Build it yourself**
 
@@ -130,7 +142,9 @@ The app talks to `https://ledge-proxy.vercel.app` by default (the proxy's origin
 | `proxy/lib/bag.ts` | Wallet balances, CoinGecko onchain prices and metadata, market coins |
 | `proxy/lib/exit.ts` | Jupiter swaps to USDC with the impact cap, SOL reserve and signer check |
 | `proxy/lib/cg.ts` | CoinGecko client: paid, Demo or keyless, picked automatically |
-| `site/` | gettimely.vercel.app and the Digital Asset Links file for the app |
+| `app/scripts/ci-judge-manifest.py` | Judge build: removes the Accessibility Service from the manifest |
+| `.github/workflows/ci.yml` | Proxy tests, type check, both signed APKs, a check that the judge APK has no service |
+| `site/` | gettimely.vercel.app, privacy and terms pages, the Digital Asset Links file |
 
 ## Why CoinGecko is the core, not a widget
 
@@ -165,14 +179,17 @@ Rules decide everything on the phone. No AI, no server-side decision about wheth
 
 ## Proof it works
 
-- **Move to USDC on mainnet:** [`45k6fZf9…JiWp`](https://solscan.io/tx/45k6fZf9mmBnBDhRkUDGR2axBVjZmrgy95DggVUzip1eezcaEVUcdDhHmUdkBFNQVHreU9eZ9UikGph75qt1JiWp). One approval in Phantom: SOL 0.0798 → 0.0200 (the reserve), USDC 0.5227 → 4.0833, exactly the quoted 3.56 USDC. The wallet was the only signer.
-- **Pause card speed:** 71 to 399 ms from opening Phantom to the card, five tries, Galaxy S10+ on Android 12 with Battery saver on.
-- **Tests:** 36 proxy tests (`cd proxy && npm test`), TypeScript strict and ESLint clean on the app, CI builds a signed release APK on every push.
+- **Move to USDC on mainnet:** [`45k6fZf9…JiWp`](https://solscan.io/tx/45k6fZf9mmBnBDhRkUDGR2axBVjZmrgy95DggVUzip1eezcaEVUcdDhHmUdkBFNQVHreU9eZ9UikGph75qt1JiWp) (also on [Solana Explorer](https://explorer.solana.com/tx/45k6fZf9mmBnBDhRkUDGR2axBVjZmrgy95DggVUzip1eezcaEVUcdDhHmUdkBFNQVHreU9eZ9UikGph75qt1JiWp)). One approval in Phantom: SOL 0.0798 → 0.0200 (the reserve), USDC 0.5227 → 4.0833, exactly the quoted 3.56 USDC. The wallet was the only signer.
+- **Pause card speed:** 71 to 399 ms from opening Phantom to the card, five tries, Galaxy S10+ with Battery saver on.
+- **Tests:** 36 proxy tests (`cd proxy && npm test`), TypeScript strict and ESLint clean on the app, CI builds both signed APKs on every push and fails if the judge APK still contains the Accessibility Service.
+- **Install test:** the judge APK installed from a Chrome download on 11 Dec (Play Protect scan: "looks safe"); the full APK was blocked the same way any accessibility app is.
+- **Solana dApp Store:** v1.0.0 submitted 11 Dec 2026, listing published, release in review.
 
 ## Limits
 
 - **It's a speed bump, not a lock.** Turning off Timely's accessibility service in Android Settings, or uninstalling it, ends the Pause card. Strict mode doesn't change that either; the app says so before you sign. Timely is for someone who already wants help with impulse trading.
 - **Needs two permissions.** Accessibility (to see which app comes to the front) and notifications (to tell you when your rule comes true).
+- **The judge build can't pause real apps.** It shows the same Pause card on demand. Live pausing needs the full app and its accessibility permission.
 - **Ten known apps.** It pauses the trading apps in its list, not any app on the phone.
 - **Android only.** iOS doesn't let one app see another come to the front.
 - **Background checks can be late.** Android delays work while the phone sleeps. The card always checks when you open an app, so what it shows is fresh, but the notification can come a few minutes after the move.
