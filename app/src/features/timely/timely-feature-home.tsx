@@ -6,7 +6,7 @@ import { useCSSVariable } from 'uniwind'
 
 import { Hodl, type HodlState } from '../../../modules/hodl-lock'
 import { HoldingRows, otherLine } from '@/features/timely/bag-view'
-import { labelFor } from '@/features/timely/config'
+import { JUDGE_BUILD, labelFor } from '@/features/timely/config'
 import { ago, clock, signedPct, statusOf, timeOf, usd } from '@/features/timely/format'
 import { MiniWeek } from '@/features/timely/insights-charts'
 import { useInsights } from '@/features/timely/insights-data'
@@ -294,6 +294,12 @@ function Hero({ action, state }: { action: ReactNode; state: HodlState }) {
     case 'needs-permission':
       eyebrow = 'One step left'
       word = 'Almost.'
+      if (JUDGE_BUILD) {
+        eyebrow = 'Review build'
+        word = 'Watching.'
+        line = 'This build shows the Pause card as a demo. Your rule and notifications run as normal.'
+        break
+      }
       line = 'Accessibility is off for Timely, so the Pause card can’t show yet.'
       break
     case 'open': {

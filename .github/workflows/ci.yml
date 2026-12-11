@@ -72,6 +72,18 @@ jobs:
           mkdir -p ../out
           cp android/app/build/outputs/apk/release/app-release.apk ../out/timely-${GITHUB_SHA::7}-release.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk ../out/timely-${GITHUB_SHA::7}-devclient.apk
+      - name: Judge build (no Accessibility Service, installs from a browser)
+        working-directory: app/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          EXPO_PUBLIC_TIMELY_JUDGE: '1'
+        run: |
+          (cd .. && python3 scripts/ci-judge-manifest.py)
+          rm -rf app/build/generated/assets/react app/build/generated/res/react app/build/intermediates/assets/release /tmp/metro-* "${TMPDIR:-/tmp}"/metro-* ../node_modules/.cache
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../../out/timely-${GITHUB_SHA::7}-judge.apk
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 | sort -V | tail -1)
+          if $AAPT dump xmltree app/build/outputs/apk/release/app-release.apk --file AndroidManifest.xml | grep -q HodlAccessibilityService; then echo "judge APK still has the service"; exit 1; fi
       - name: Release certificate fingerprint (public; goes in assetlinks.json)
         run: |
           APKSIGNER=$(ls $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)

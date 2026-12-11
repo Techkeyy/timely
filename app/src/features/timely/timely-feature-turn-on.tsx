@@ -12,6 +12,7 @@ import {
   needsRestrictedSettingsStep,
   requestNotificationPermission,
 } from '@/features/timely/permissions'
+import { JUDGE_BUILD } from '@/features/timely/config'
 import { setOnboarded } from '@/features/timely/storage'
 import { Action, Dot, Notice, Panel, Spinner, StepScreen, StepTitle, Txt } from '@/features/timely/ui'
 
@@ -108,6 +109,41 @@ export function TimelyFeatureTurnOn({ mode }: { mode: 'onboarding' | 'settings' 
   }
 
   const restricted = needsRestrictedSettingsStep()
+
+  if (JUDGE_BUILD) {
+    const finishJudge = () => {
+      void turnTimelyOn().catch((e: unknown) => setError(`Timely couldn't start watching: ${String(e)}`))
+      finish()
+    }
+    return (
+      <StepScreen
+        footer={
+          <>
+            <Action label="Show me the card" onPress={demo} />
+            <Action label={mode === 'onboarding' ? 'Finish' : 'Done'} onPress={finishJudge} variant="quiet" />
+          </>
+        }
+        step={mode === 'onboarding' ? 4 : null}
+        topInset={mode === 'onboarding'}
+      >
+        <StepTitle
+          body="This is the review build. It leaves out Android's Accessibility Service so it installs straight from a browser, which means it can't pause real apps. Show me the card opens the same Pause card the full app shows over Phantom. Your rule, notifications and Move to USDC work as normal."
+          title="See the Pause card"
+        />
+        {error ? <Notice tone="error">{error}</Notice> : null}
+        {demoError ? <Notice tone="error">{demoError}</Notice> : null}
+        {needsNotificationPermission() ? (
+          <Panel>
+            <Txt role="heading">Notifications</Txt>
+            <Txt role="caption">So Timely can tell you when your rule comes true.</Txt>
+            {notif ? null : (
+              <Action label="Allow notifications" onPress={() => void requestNotificationPermission().then(setNotif)} variant="secondary" />
+            )}
+          </Panel>
+        ) : null}
+      </StepScreen>
+    )
+  }
   const openA11y = open(() => Hodl?.openAccessibilitySettings())
 
   return (

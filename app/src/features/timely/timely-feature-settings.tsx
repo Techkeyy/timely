@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import { Hodl } from '../../../modules/hodl-lock'
-import { labelFor } from '@/features/timely/config'
+import { JUDGE_BUILD, labelFor } from '@/features/timely/config'
 import { ruleShortLabel, rulesOf } from '@/features/timely/rules'
 import { leftText, whenText } from '@/features/timely/strict'
 import {
@@ -101,7 +101,7 @@ export function TimelyFeatureSettings() {
           onPress={() => router.push('/strict')}
         />
         <NavRow
-          detail={state?.a11yEnabled ? 'Accessibility is on' : 'Accessibility is off: no Pause card'}
+          detail={JUDGE_BUILD ? 'Review build: demo card only' : state?.a11yEnabled ? 'Accessibility is on' : 'Accessibility is off: no Pause card'}
           icon="shield-checkmark-outline"
           label="Permission"
           onPress={() => router.push('/settings/permission')}
