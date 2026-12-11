@@ -2,7 +2,7 @@
 
 **Your trading apps wait while your Solana bag is quiet. When the market really moves, they open.**
 
-**[Download for judges](https://github.com/Techkeyy/timely/releases/latest/download/timely-judge.apk)** · **[Website](https://gettimely.vercel.app)** · [Judge walkthrough](#judge-walkthrough-3-minutes) · [Screenshots](#what-it-looks-like) · [How I tried to break it](#how-i-tried-to-break-it) · [Mainnet proof](https://solscan.io/tx/45k6fZf9mmBnBDhRkUDGR2axBVjZmrgy95DggVUzip1eezcaEVUcdDhHmUdkBFNQVHreU9eZ9UikGph75qt1JiWp)
+**[Download for judges](https://github.com/Techkeyy/timely/releases/latest/download/timely-judge.apk)** · **[Demo video](https://youtu.be/nVOBCzMnHMg)** · **[Website](https://gettimely.vercel.app)** · [Judge walkthrough](#judge-walkthrough-3-minutes) · [Screenshots](#what-it-looks-like) · [How I tried to break it](#how-i-tried-to-break-it) · [Mainnet proof](https://solscan.io/tx/45k6fZf9mmBnBDhRkUDGR2axBVjZmrgy95DggVUzip1eezcaEVUcdDhHmUdkBFNQVHreU9eZ9UikGph75qt1JiWp)
 
 Timely is an Android app for Solana Seeker and other Android phones, built for people who check Phantom, Jupiter and DEX Screener fifty times a day and trade because the app is open, not because anything happened.
 
