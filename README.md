@@ -10,7 +10,7 @@ Timely is an Android app for Solana Seeker and other Android phones, built for p
 
 Timely watches your real wallet with CoinGecko prices. While your bag is quiet, opening a trading app shows a Pause card first: your bag, how much it has moved since you locked, and the market. When the move crosses your rule, the apps open freely for ten minutes and a notification tells you why. You can always still get in, but it takes a reason and a few slow breaths, so opening the app is a choice instead of a reflex.
 
-<sub>Built for the CoinGecko × Solana Mobile "Long Tail: Seeker Mobile Apps with CoinGecko Data" track on Superteam Earn. Submitted to the Solana dApp Store on 11 Dec 2026 (in review).</sub>
+<sub>Built for the CoinGecko × Solana Mobile "Long Tail: Seeker Mobile Apps with CoinGecko Data" track on Superteam Earn. Built from scratch during the hackathon: first commit 7 Dec 2026, all code in this repo is new. Submitted to the Solana dApp Store on 11 Dec 2026 (in review).</sub>
 
 > **Judges: there are two APKs, and you want `timely-judge.apk`.**
 > The full app sees Phantom open through an Android Accessibility Service, and Google Play Protect blocks browser installs of any app that asks for accessibility. So the release has a **judge build** with that one service left out: it installs straight from your phone's browser, and wallet connect and sign, rules, notifications, Move to USDC and the real Pause card (via **Show me the card**) all work. The only thing it can't do is pause a real app, because that is exactly what the removed service does. The **full app** (`timely-release.apk`) is the same code with the service in; install it with `adb`. Details in [Try it](#try-it).
@@ -113,7 +113,7 @@ npx expo prebuild -p android
 cd android && ./gradlew assembleRelease
 ```
 
-The app talks to `https://ledge-proxy.vercel.app` by default (the proxy's original project name). Point it at your own deploy with `EXPO_PUBLIC_PROXY_URL`. The proxy needs no keys; with `COINGECKO_API_KEY` set it uses the paid CoinGecko API (Analyst/Pro, or a Demo key on the public host), detected automatically.
+The app talks to `https://ledge-proxy.vercel.app` by default (the proxy's original project name). Point it at your own deploy with `EXPO_PUBLIC_PROXY_URL`. For the proxy, copy [`proxy/.env.example`](proxy/.env.example) to `.env.local`. The proxy needs no keys; with `COINGECKO_API_KEY` set it uses the paid CoinGecko API (Analyst/Pro, or a Demo key on the public host), detected automatically.
 
 ## Architecture
 
@@ -146,15 +146,21 @@ The app talks to `https://ledge-proxy.vercel.app` by default (the proxy's origin
 | `.github/workflows/ci.yml` | Proxy tests, type check, both signed APKs, a check that the judge APK has no service |
 | `site/` | gettimely.vercel.app, privacy and terms pages, the Digital Asset Links file |
 
-## Why CoinGecko is the core, not a widget
+## How CoinGecko API is used
 
-Timely's whole decision is a price question: did this person's bag really move? That needs prices for whatever the wallet holds, including long-tail SPL tokens that never reach the top 100. The bag uses CoinGecko's **onchain** endpoints (`/onchain/simple/networks/solana/token_price` and `/onchain/networks/solana/tokens/multi`) to price any Solana mint with a pool, and `/simple/price` for the BTC/ETH/SOL market line and the coin-move rules. Missing prices are left out of the move, never counted as zero.
+Coingecko is the core, not a widget. Timely's whole decision is a price question: did this person's bag really move? That needs prices for whatever the wallet holds, including long-tail SPL tokens that never reach the top 100. The bag uses CoinGecko's **onchain** endpoints (`/onchain/simple/networks/solana/token_price` and `/onchain/networks/solana/tokens/multi`) to price any Solana mint with a pool, and `/simple/price` for the BTC/ETH/SOL market line and the coin-move rules. Missing prices are left out of the move, never counted as zero.
 
-## Why it is built for Seeker
+All Coingecko calls go through the proxy (`proxy/lib/cg.ts`), so no API key ships in the APK or sits in the repo ([`proxy/.env.example`](proxy/.env.example) shows the only, optional, variable). Every screen that shows a price says "Data by CoinGecko" with the time it was checked, and so does the notification text.
+
+## How Solana Mobile is used
+
+Scaffolded with `npx solana-mobile@latest create` (the `expo-kit-wallet` template), then built out from there.
+
 
 - **Native, not a webview.** The Pause card is a native Android activity started by an accessibility event, so it is there before the trading app draws.
 - **Mobile Wallet Adapter end to end.** Sign in with Solana on connect, `signMessages` for the strict pledge, `signAndSendTransactions` for Move to USDC. Timely never holds a key.
 - **Seeker aware.** If the connected wallet holds the Seeker Genesis Token, the app shows it.
+- **Ready for the dApp Store.** Release-signed APK, Digital Asset Links for `fun.timely.app`, listing published and v1.0.0 in review since 11 Dec 2026.
 
 ## How I tried to break it
 
