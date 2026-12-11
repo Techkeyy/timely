@@ -68,24 +68,20 @@ Everything Timely shows about prices comes from CoinGecko and says so on screen 
 
 ## Try it
 
-**Install the APK** (Android, arm64). Download `timely-release.apk` from the [latest release](https://github.com/Techkeyy/timely/releases/latest).
+**Two APKs on the [latest release](https://github.com/Techkeyy/timely/releases/latest)** (Android, arm64, same app and signing key):
 
-> **Heads-up: Google Play Protect may block a browser install.** Timely uses an Accessibility Service, and Play Protect's enhanced fraud protection blocks apps that request accessibility when they come from a browser, chat app or file manager. On my phone it showed *"App blocked to protect your device"* with no way past it. This is a policy check on the permission, not a problem found in the app.
->
-> **Install from a computer instead (recommended):** turn on USB debugging, plug in the phone, then run
-> ```
-> adb install timely-release.apk
-> ```
-> Installs over adb aren't checked by that pilot. Every build I tested, including this release, went on this way.
->
-> **Or, at your own choice:** in the Play Store, Play Protect → settings → turn off *Scan apps with Play Protect*, install the APK, then turn it back on.
->
-> On Android 13 and later, if the APK came from a browser or file manager, Android also asks you to *Allow restricted settings* (Settings → Apps → Timely → ⋮) before accessibility can be turned on. An adb install doesn't need this.
+| | Install | Pauses real apps? |
+|---|---|---|
+| **[`timely-judge.apk`](https://github.com/Techkeyy/timely/releases/latest/download/timely-judge.apk)** (for reviewers) | Straight from your phone's browser | No: **Show me the card** opens the same Pause card with live prices |
+| **[`timely-release.apk`](https://github.com/Techkeyy/timely/releases/latest/download/timely-release.apk)** (full app) | From a computer: `adb install timely-release.apk` | Yes |
 
+**Why two?** The full app uses an Accessibility Service to see Phantom open, and Google Play Protect's fraud protection blocks browser installs of apps that request accessibility (*"App blocked to protect your device"*, no way past it). The judge build leaves that service out, so it installs normally: on my Galaxy S10+ (11 Dec), Chrome download → Play Protect scan → *"This app looks safe"* → installed. Wallet connect and sign, your rule, notifications and Move to USDC work the same in both.
+
+> **Full app from a phone instead?** At your own choice: Play Store → Play Protect → settings → turn off *Scan apps with Play Protect*, install, turn it back on. On Android 13 and later Android then also asks you to *Allow restricted settings* (Settings → Apps → Timely → ⋮) before accessibility can be turned on. An adb install needs neither.
 
 1. Connect your wallet (Phantom, Solflare or Backpack) and approve the sign-in message. It proves you own the wallet and moves nothing.
 2. Pick the apps to pause and a rule.
-3. Turn on **Timely** in Android Settings → Accessibility. The app walks you there.
+3. Full app: turn on **Timely** in Android Settings → Accessibility (the app walks you there). Judge build: tap **Show me the card**.
 
 **No permission? You can still see it.** Home → **Show me the card** (or **Try the demo card** during setup) opens the real Pause card inside Timely, so a reviewer can try the whole flow without granting accessibility.
 
@@ -153,7 +149,7 @@ Timely's whole decision is a price question: did this person's bag really move? 
 | A deposit lands while locked | Ignored: only coins in the lock snapshot count | `snapshotMovePct` tests |
 | A coin has no price right now | Left out of both sides of the move, never 0 | `snapshotMovePct`, `CoinGecko parsers` tests |
 | CoinGecko is down | The bag call fails with `coingecko_unavailable`, never zeros; the card fails open | `buildBag` tests |
-| A judge installs from the release page in a browser | Play Protect blocks it (accessibility permission, browser source). Installing the same file with `adb install` works | Recorded on 11 Dec on the Galaxy S10+; see Try it |
+| A judge installs from the release page in a browser | Full APK: Play Protect blocks it (accessibility permission). Judge APK, without the service: scanned, "looks safe", installed; demo card and setup screens checked | Both tested on 11 Dec on the Galaxy S10+; see Try it |
 | The CoinGecko key is wrong | Falls back to the Demo host, then keyless; prices keep working | Happened live on 10 Dec, fixed in `cg.ts` |
 | The phone slept 15 minutes | On unlock the card fetched a fresh price before showing | Device test, proxy log 06:50 to 07:05 |
 | Jupiter returns a swap with someone else as signer | Refused | `refuses a tx whose signer is not the owner` |

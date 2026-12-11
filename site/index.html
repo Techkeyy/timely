@@ -26,10 +26,10 @@
     <h1>Your trading apps wait while your bag is quiet. <em>When the market really moves, they open.</em></h1>
     <p class="lede">Timely puts a Pause card in front of Phantom, Jupiter, DEX Screener and the rest. It shows your real wallet, priced by CoinGecko, and how far it has moved since you locked. Nothing happened? Then there's nothing to do.</p>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/Techkeyy/timely/releases/latest/download/timely-release.apk">Download the APK</a>
+      <a class="btn primary" href="https://github.com/Techkeyy/timely/releases/latest/download/timely-judge.apk">Download (installs from your browser)</a>
       <a class="btn ghost" href="#install">How to install</a>
     </div>
-    <p class="note">Free and open source · Android, arm64 · 51 MB · <a href="https://github.com/Techkeyy/timely/releases/latest">release notes</a></p>
+    <p class="note">Review build with the demo card · the full app installs with adb · free and open source · <a href="https://github.com/Techkeyy/timely/releases/latest">release notes</a></p>
   </div>
   <div class="phone">
     <img src="shots/pause-card.png" alt="The Timely Pause card over Phantom, showing the bag, the move since lock and BTC and ETH">
@@ -90,15 +90,16 @@
   <h2>Get Timely on your phone.</h2>
   <div class="install">
     <div>
-      <h3>From a computer (recommended)</h3>
-      <ol><li>Download <a href="https://github.com/Techkeyy/timely/releases/latest/download/timely-release.apk">timely-release.apk</a>.</li><li>Turn on USB debugging and plug in your phone.</li><li>Run:</li></ol>
-      <pre>adb install timely-release.apk</pre>
-      <p class="warn">Google Play Protect may block installing it from a phone browser, because Timely uses an Accessibility Service. Installing over adb isn't affected.</p>
+      <h3>Review build: from your browser</h3>
+      <ol><li>On your phone, download <a href="https://github.com/Techkeyy/timely/releases/latest/download/timely-judge.apk">timely-judge.apk</a> and open it.</li><li>If Play Protect offers a scan, let it run, then tap Install.</li><li>Connect your wallet, pick a rule, then tap <b>Show me the card</b>.</li></ol>
+      <p class="warn" style="border-color:var(--green)">It leaves out Android's Accessibility Service, so it can't pause real apps. The Pause card, wallet sign-in, rules, notifications and Move to USDC all work.</p>
     </div>
     <div>
-      <h3>Then, on the phone</h3>
-      <ol><li>Connect Phantom, Solflare or Backpack and approve the sign-in message. It moves nothing.</li><li>Pick the apps to pause and a rule.</li><li>Turn on Timely in Settings → Accessibility. The app walks you there.</li></ol>
-      <p class="warn" style="border-color:var(--green)">Just looking? Home → <b>Show me the card</b> opens the real Pause card without any permission.</p>
+      <h3>Full app: from a computer</h3>
+      <ol><li>Download <a href="https://github.com/Techkeyy/timely/releases/latest/download/timely-release.apk">timely-release.apk</a>.</li><li>Turn on USB debugging, plug in your phone, run:</li></ol>
+      <pre>adb install timely-release.apk</pre>
+      <ol start="3"><li>Turn on Timely in Settings → Accessibility. The app walks you there.</li></ol>
+      <p class="warn">Google Play Protect blocks browser installs of apps that use an Accessibility Service, which is why the full app goes on over adb.</p>
     </div>
   </div>
 </section>
