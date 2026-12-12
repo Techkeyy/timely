@@ -28,7 +28,8 @@
     <receiver
       android:name="ledgeapp.hodl.HodlBootReceiver"
       android:exported="false">
-      <intent-filter>
+      <!-- Android tells apps about a reboot one by one; go early so a paused app is not open for minutes. -->
+      <intent-filter android:priority="999">
         <action android:name="android.intent.action.BOOT_COMPLETED" />
         <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
       </intent-filter>
