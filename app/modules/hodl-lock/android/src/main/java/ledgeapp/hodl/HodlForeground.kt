@@ -88,8 +88,9 @@ class HodlForeground(private val context: Context) {
     if (handledAt > now + 1_000) handledAt = now
     gapMs = if (lastLookAt > 0) now - lastLookAt else -1
     lastLookAt = now
-    val events = usage.queryEvents(if (lookFrom > 0) lookFrom else now - LOOKBACK_MS, now + 1_000) ?: return
-    lookFrom = 0L
+    // Always reach back past the previous look, so a stalled phone can't make us miss an open.
+    val events = usage.queryEvents(minOf(lookFrom, now - LOOKBACK_MS), now + 1_000) ?: return
+    lookFrom = now - 1_000
     val e = UsageEvents.Event()
     var pkg: String? = null
     var at = 0L
