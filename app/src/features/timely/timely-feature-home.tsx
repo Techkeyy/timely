@@ -1,7 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter } from 'expo-router'
 import { type ReactNode, useEffect, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Alert, Pressable, Text, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
 
 import { Hodl, type HodlState } from '../../../modules/hodl-lock'
@@ -244,11 +244,20 @@ export function TimelyFeatureHome() {
       {status.kind !== 'off' && !strict ? (
         <Action
           busy={busy === 'pause'}
-          label="Pause Timely"
-          onPress={act('pause', async () => {
-            Hodl?.setEnabled(false)
-            await Hodl?.stop()
-          })}
+          label="Turn Timely off"
+          onPress={() =>
+            Alert.alert('Turn Timely off?', 'Your trading apps will open with no Pause card until you turn Timely on again.', [
+              { style: 'cancel', text: 'Keep it on' },
+              {
+                onPress: () =>
+                  void act('pause', async () => {
+                    Hodl?.setEnabled(false)
+                    await Hodl?.stop()
+                  })(),
+                text: 'Turn off',
+              },
+            ])
+          }
           variant="quiet"
         />
       ) : null}
@@ -293,9 +302,9 @@ function Hero({ action, state }: { action: ReactNode; state: HodlState }) {
   let on = false
   switch (status.kind) {
     case 'off':
-      eyebrow = 'Paused'
+      eyebrow = 'Not watching'
       word = 'Off.'
-      line = 'Timely is paused. Your trading apps open normally.'
+      line = 'Timely is off, so your trading apps open with no Pause card. Turn it on to lock them again.'
       break
     case 'needs-permission':
       eyebrow = 'One step left'
