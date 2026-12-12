@@ -4,8 +4,10 @@ import { requireOptionalNativeModule } from 'expo'
 export interface HodlState {
   lockEnabled: boolean
   watcherRunning: boolean
-  a11yEnabled: boolean
-  isAccessibilityEnabled: boolean
+  usageAccess: boolean
+  overlay: boolean
+  /** Both permissions are on, so the Pause card can appear over a paused app. */
+  canPause: boolean
   owner: string | null
   /** Normalized last bag as JSON; parse with parseBag. */
   bagJson: string | null
@@ -163,10 +165,12 @@ interface HodlNative {
   resetBaseline(): void
   getState(): HodlState
   getLog(): string[]
-  isAccessibilityEnabled(): boolean
+  hasUsageAccess(): boolean
+  hasOverlay(): boolean
   isPackageInstalled(pkg: string): boolean
   getInstalledApps(candidates: string[]): InstalledApp[]
-  openAccessibilitySettings(): void
+  openUsageAccessSettings(): void
+  openOverlaySettings(): void
   openAppInfo(): void
   launchDemo(): void
 }

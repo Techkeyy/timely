@@ -1,26 +1,26 @@
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { cn } from 'heroui-native/utils'
 import { useFocusEffect, useRouter } from 'expo-router'
-import { type ReactNode, useCallback, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { AppState, Text, View } from 'react-native'
 import { useCSSVariable } from 'uniwind'
 
 import { Hodl } from '../../../modules/hodl-lock'
 import {
   hasNotificationPermission,
+  mayNeedRestrictedSettings,
   needsNotificationPermission,
-  needsRestrictedSettingsStep,
   requestNotificationPermission,
 } from '@/features/timely/permissions'
-import { JUDGE_BUILD } from '@/features/timely/config'
 import { setOnboarded } from '@/features/timely/storage'
 import { Action, Dot, Notice, Panel, Spinner, StepScreen, StepTitle, Txt } from '@/features/timely/ui'
 
-const readA11y = () => {
+/** The two Android switches the Pause card needs: see which app opens, and show the card over it. */
+const readAccess = () => {
   try {
-    return Hodl?.isAccessibilityEnabled() ?? false
+    return { overlay: Hodl?.hasOverlay() ?? false, usage: Hodl?.hasUsageAccess() ?? false }
   } catch {
-    return false
+    return { overlay: false, usage: false }
   }
 }
 
@@ -34,15 +34,17 @@ export async function turnTimelyOn() {
 
 export function TimelyFeatureTurnOn({ mode }: { mode: 'onboarding' | 'settings' }) {
   const router = useRouter()
-  const [a11y, setA11y] = useState(readA11y)
+  const [access, setAccess] = useState(readAccess)
+  const ready = access.usage && access.overlay
   const [notif, setNotif] = useState<boolean | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [demoError, setDemoError] = useState<string | null>(null)
   const startedRef = useRef(false)
 
   const poll = useCallback(() => {
-    const on = readA11y()
-    setA11y(on)
+    const next = readAccess()
+    const on = next.usage && next.overlay
+    setAccess((prev) => (prev.usage === next.usage && prev.overlay === next.overlay ? prev : next))
     void hasNotificationPermission().then(setNotif)
     if (on && !startedRef.current && Hodl) {
       startedRef.current = true
@@ -84,7 +86,7 @@ export function TimelyFeatureTurnOn({ mode }: { mode: 'onboarding' | 'settings' 
     try {
       fn()
     } catch {
-      setError("That settings page couldn't open. Open Settings yourself and search for Accessibility.")
+      setError("That settings page couldn't open. Open Settings yourself and search for Usage access, then Display over other apps.")
     }
   }
 
@@ -108,52 +110,20 @@ export function TimelyFeatureTurnOn({ mode }: { mode: 'onboarding' | 'settings' 
     }
   }
 
-  const restricted = needsRestrictedSettingsStep()
-
-  if (JUDGE_BUILD) {
-    const finishJudge = () => {
-      void turnTimelyOn().catch((e: unknown) => setError(`Timely couldn't start watching: ${String(e)}`))
-      finish()
-    }
-    return (
-      <StepScreen
-        footer={
-          <>
-            <Action label="Show me the card" onPress={demo} />
-            <Action label={mode === 'onboarding' ? 'Finish' : 'Done'} onPress={finishJudge} variant="quiet" />
-          </>
-        }
-        step={mode === 'onboarding' ? 4 : null}
-        topInset={mode === 'onboarding'}
-      >
-        <StepTitle
-          body="This is the review build. It leaves out Android's Accessibility Service so it installs straight from a browser, which means it can't pause real apps. Show me the card opens the same Pause card the full app shows over Phantom. Your rule, notifications and Move to USDC work as normal."
-          title="See the Pause card"
-        />
-        {error ? <Notice tone="error">{error}</Notice> : null}
-        {demoError ? <Notice tone="error">{demoError}</Notice> : null}
-        {needsNotificationPermission() ? (
-          <Panel>
-            <Txt role="heading">Notifications</Txt>
-            <Txt role="caption">So Timely can tell you when your rule comes true.</Txt>
-            {notif ? null : (
-              <Action label="Allow notifications" onPress={() => void requestNotificationPermission().then(setNotif)} variant="secondary" />
-            )}
-          </Panel>
-        ) : null}
-      </StepScreen>
-    )
-  }
-  const openA11y = open(() => Hodl?.openAccessibilitySettings())
+  const nextSwitch = open(() => (access.usage ? Hodl?.openOverlaySettings() : Hodl?.openUsageAccessSettings()))
 
   return (
     <StepScreen
       footer={
-        a11y ? (
+        ready ? (
           <Action label={mode === 'onboarding' ? 'Finish' : 'Done'} onPress={finish} />
         ) : (
           <>
-            <Action disabled={!Hodl} label="Open Accessibility settings" onPress={openA11y} />
+            <Action
+              disabled={!Hodl}
+              label={access.usage ? 'Open Display over other apps' : 'Open Usage access'}
+              onPress={nextSwitch}
+            />
             <View className="flex-row">
               <View className="flex-1">
                 <Action label="Try the demo card" onPress={demo} variant="quiet" />
@@ -169,7 +139,7 @@ export function TimelyFeatureTurnOn({ mode }: { mode: 'onboarding' | 'settings' 
       topInset={mode === 'onboarding'}
     >
       <StepTitle
-        body="Android asks you to switch Timely on under Accessibility so it can see which app is opening. Timely sees only the app’s name. It doesn’t read your screen, keystrokes or messages."
+        body="Two Android switches: one lets Timely see which app is opening, the other lets it show the card on top. Timely sees only the app’s name, never your screen, keystrokes or messages."
         title="Turn on the Pause card"
       />
 
@@ -179,25 +149,33 @@ export function TimelyFeatureTurnOn({ mode }: { mode: 'onboarding' | 'settings' 
       {error ? <Notice tone="error">{error}</Notice> : null}
       {demoError ? <Notice tone="error">{demoError}</Notice> : null}
 
-      {a11y ? (
+      {ready ? (
         <DonePanel />
       ) : (
         <View className="gap-3">
           <View className="overflow-hidden rounded-[20px] border border-border bg-surface">
-            {restricted ? (
-              <GuideStep
-                action={<Action label="Open App info" onPress={open(() => Hodl?.openAppInfo())} variant="secondary" />}
-                n={1}
-                text="Tap ⋮ in the top corner, then Allow restricted settings. Don’t see it? Do step 2 once (Android says it’s restricted), then come back."
-                title="Allow restricted settings"
-              />
-            ) : null}
             <GuideStep
-              first={!restricted}
-              n={restricted ? 2 : 1}
-              text="Find Timely under Installed apps (on some phones: Downloaded apps), open it and switch it on."
-              title="Switch Timely on in Accessibility"
+              done={access.usage}
+              first
+              n={1}
+              text="Find Timely in the list, open it and switch it on. Then come back here."
+              title="Usage access"
             />
+            <GuideStep
+              done={access.overlay}
+              n={2}
+              text="Find Timely in the list, open it and switch it on."
+              title="Display over other apps"
+            />
+            {mayNeedRestrictedSettings() ? (
+              <View className="gap-3 border-t border-border p-5">
+                <Txt role="caption">
+                  Is a switch greyed out, or does Android say “Restricted setting”? Open App info, tap ⋮ in the top corner,
+                  then Allow restricted settings, and try the switch again.
+                </Txt>
+                <Action label="Open App info" onPress={open(() => Hodl?.openAppInfo())} variant="secondary" />
+              </View>
+            ) : null}
           </View>
           <View className="flex-row items-center justify-center gap-2 pt-1">
             <Spinner />
@@ -234,30 +212,36 @@ export function TimelyFeatureTurnOn({ mode }: { mode: 'onboarding' | 'settings' 
 }
 
 function GuideStep({
-  action,
-  first = !!action,
+  done,
+  first = false,
   n,
   text,
   title,
 }: {
-  action?: ReactNode
+  done: boolean
   first?: boolean
   n: number
   text: string
   title: string
 }) {
+  const [accent] = useCSSVariable(['--color-accent'])
   return (
-    <View className={cn('gap-4 p-5', !first && 'border-t border-border')}>
-      <View className="flex-row items-start gap-4">
-        <View className="h-8 w-8 items-center justify-center rounded-full bg-surface-tertiary">
+    <View
+      accessibilityLabel={`Step ${n}: ${title}. ${done ? 'On' : text}`}
+      accessible
+      className={cn('flex-row items-start gap-4 p-5', !first && 'border-t border-border')}
+    >
+      <View className="h-8 w-8 items-center justify-center rounded-full bg-surface-tertiary">
+        {done ? (
+          <Ionicons color={String(accent)} name="checkmark" size={18} />
+        ) : (
           <Text className="font-mono-medium text-sm text-foreground">{n}</Text>
-        </View>
-        <View className="flex-1 gap-1">
-          <Txt role="heading">{title}</Txt>
-          <Txt role="caption">{text}</Txt>
-        </View>
+        )}
       </View>
-      {action}
+      <View className="flex-1 gap-1">
+        <Txt role="heading">{title}</Txt>
+        <Txt role="caption">{done ? 'On.' : text}</Txt>
+      </View>
     </View>
   )
 }

@@ -21,5 +21,5 @@ export async function requestNotificationPermission(): Promise<boolean> {
   }
 }
 
-/** Android 13+ hides accessibility for sideloaded apps until "Allow restricted settings" is on. */
-export const needsRestrictedSettingsStep = () => Platform.OS === 'android' && Number(Platform.Version) >= 33
+/** Android 15+ can hold back usage access and overlays for apps installed outside a store until "Allow restricted settings" is on. */
+export const mayNeedRestrictedSettings = () => Platform.OS === 'android' && Number(Platform.Version) >= 35

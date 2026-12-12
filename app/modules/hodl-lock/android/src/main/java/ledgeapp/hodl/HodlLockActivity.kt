@@ -234,6 +234,7 @@ class HodlLockActivity : Activity() {
 
   private fun failOpen(reason: String) {
     HodlStore.log(this, "failopen", "pkg=$pkg src=$reason")
+    if (!isDemo()) HodlForeground.passAfterFailOpen(pkg)
     if (!isDemo()) HodlEvents.record(this, "failopen", mapOf("pkg" to pkg, "src" to reason))
     try {
       Toast.makeText(applicationContext, "Timely couldn't check your bag, so it's letting you in", Toast.LENGTH_SHORT).show()

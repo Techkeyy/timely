@@ -24,7 +24,7 @@ const SECTIONS: { title: string; body: string }[] = [
     title: 'Deposits don’t count',
   },
   {
-    body: 'If Timely cannot check prices within a few seconds, it lets you in rather than keep the card up. Turning off Timely’s accessibility setting, or uninstalling Timely, turns the card off.',
+    body: 'If Timely cannot check prices within a few seconds, it lets you in rather than keep the card up. Turning off either of Timely’s two permissions, or uninstalling Timely, turns the card off.',
     title: 'It never traps you',
   },
   {

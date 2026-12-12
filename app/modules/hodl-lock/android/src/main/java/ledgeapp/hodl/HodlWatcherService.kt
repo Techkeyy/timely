@@ -22,17 +22,20 @@ import java.util.concurrent.TimeUnit
 /**
  * Foreground service that checks the bag every 120 s while holding a partial wake lock, plus a
  * fresh check whenever the screen wakes or the phone is unlocked (Doze can freeze the timer).
+ * Also runs HodlForeground, which shows the Pause card when a paused app opens.
  */
 class HodlWatcherService : Service() {
   private var executor: ScheduledExecutorService? = null
   private var wakeLock: PowerManager.WakeLock? = null
   private var lastWakeCheckAt = 0L
+  private var foreground: HodlForeground? = null
 
   // Doze can freeze the 120 s schedule while the screen is off. The moment the user wakes the
   // phone, check again so the data is fresh before they reach a locked app.
   private val wakeReceiver =
     object : BroadcastReceiver() {
       override fun onReceive(context: Context?, intent: Intent?) {
+        foreground?.wake()
         val now = System.currentTimeMillis()
         if (now - lastWakeCheckAt < 20_000) return
         lastWakeCheckAt = now
@@ -53,6 +56,7 @@ class HodlWatcherService : Service() {
     }
     if (Build.VERSION.SDK_INT >= 33) registerReceiver(wakeReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
     else registerReceiver(wakeReceiver, filter)
+    foreground = HodlForeground(this).also { it.start() }
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -97,6 +101,8 @@ class HodlWatcherService : Service() {
   }
 
   override fun onDestroy() {
+    foreground?.stop()
+    foreground = null
     try {
       unregisterReceiver(wakeReceiver)
     } catch (ignored: Throwable) {

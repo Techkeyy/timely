@@ -1,8 +1,5 @@
 export const PROXY_URL = (process.env.EXPO_PUBLIC_PROXY_URL ?? 'https://ledge-proxy.vercel.app').replace(/\/$/, '')
 
-/** Review build for judges: no Accessibility Service, so Play Protect lets a browser install through. The demo card stands in for live pauses. */
-export const JUDGE_BUILD = process.env.EXPO_PUBLIC_TIMELY_JUDGE === '1'
-
 export type AppKind = 'wallet' | 'dex' | 'exchange' | 'chat'
 
 export interface CandidateApp {

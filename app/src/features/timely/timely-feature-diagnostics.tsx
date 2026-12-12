@@ -84,7 +84,8 @@ export function TimelyFeatureDiagnostics() {
 
       {state ? (
         <View>
-          <Row label="Accessibility enabled" value={state.a11yEnabled ? 'yes' : 'no'} />
+          <Row label="Usage access" value={state.usageAccess ? 'yes' : 'no'} />
+          <Row label="Display over other apps" value={state.overlay ? 'yes' : 'no'} />
           <Row label="Watcher running" value={state.watcherRunning ? 'yes' : 'no'} />
           <Row label="Lock" value={state.lockEnabled ? 'on' : 'off'} />
           <Row label="Owner" value={state.owner ?? 'none (SOL only)'} />
@@ -118,8 +119,13 @@ export function TimelyFeatureDiagnostics() {
           variant="secondary"
         />
         <Action
-          label="Open accessibility settings"
-          onPress={run(() => h.openAccessibilitySettings())}
+          label="Open usage access settings"
+          onPress={run(() => h.openUsageAccessSettings())}
+          variant="secondary"
+        />
+        <Action
+          label="Open display over other apps"
+          onPress={run(() => h.openOverlaySettings())}
           variant="secondary"
         />
         <Action label="Start watcher" onPress={run(() => h.start())} />

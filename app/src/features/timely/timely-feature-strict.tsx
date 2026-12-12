@@ -221,7 +221,7 @@ export function TimelyFeatureStrict() {
 
       <Txt className="px-1" role="caption">
         Strict mode can’t be shortened once it’s on, and your rule and paused apps can’t be changed until it ends.
-        Turning off Timely’s accessibility setting in Android, or uninstalling Timely, still turns the Pause card off.
+        Turning off Timely’s permissions in Android, or uninstalling Timely, still turns the Pause card off.
       </Txt>
     </Page>
   )

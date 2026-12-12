@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-  <string name="hodl_accessibility_label">Timely</string>
-  <string name="hodl_accessibility_description">Timely sees only which app is opening, so it can show a pause card before trading apps. It does not read your screen, keystrokes or messages.</string>
-</resources>

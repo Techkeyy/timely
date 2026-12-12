@@ -1,6 +1,6 @@
 package ledgeapp.hodl
 
-import android.content.ComponentName
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -148,7 +148,9 @@ class HodlModule : Module() {
       HodlStore.log(ctx, "set_window", "$enabled $startMinute+$durationMin")
     }
 
-    Function("isAccessibilityEnabled") { isAccessibilityEnabled(ctx) }
+    Function("hasUsageAccess") { HodlForeground.hasUsageAccess(ctx) }
+
+    Function("hasOverlay") { HodlForeground.hasOverlay(ctx) }
 
     Function("getInstalledApps") { candidates: List<String> ->
       val c = ctx
@@ -165,13 +167,15 @@ class HodlModule : Module() {
     Function("getState") {
       val c = ctx
       val now = System.currentTimeMillis()
-      val a11y = isAccessibilityEnabled(c)
+      val usageAccess = HodlForeground.hasUsageAccess(c)
+      val overlay = HodlForeground.hasOverlay(c)
       val rules = HodlStore.rules(c)
       mapOf(
         "lockEnabled" to HodlStore.lockEnabled(c),
         "watcherRunning" to HodlWatcherService.running,
-        "a11yEnabled" to a11y,
-        "isAccessibilityEnabled" to a11y,
+        "usageAccess" to usageAccess,
+        "overlay" to overlay,
+        "canPause" to (usageAccess && overlay),
         "owner" to HodlStore.owner(c),
         "bagJson" to HodlStore.lastBagJson(c),
         "movePct" to HodlStore.movePct(c),
@@ -204,9 +208,9 @@ class HodlModule : Module() {
 
     Function("isPackageInstalled") { pkg: String -> appInfo(ctx, pkg) != null }
 
-    Function("openAccessibilitySettings") {
-      ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-    }
+    Function("openUsageAccessSettings") { openSettings(ctx, Settings.ACTION_USAGE_ACCESS_SETTINGS) }
+
+    Function("openOverlaySettings") { openSettings(ctx, Settings.ACTION_MANAGE_OVERLAY_PERMISSION) }
 
     Function("openAppInfo") {
       val c = ctx
@@ -241,12 +245,13 @@ class HodlModule : Module() {
       )
       .toString()
 
-  private fun isAccessibilityEnabled(c: Context): Boolean {
-    val enabled = Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: return false
-    val component = ComponentName(c, HodlAccessibilityService::class.java)
-    val full = component.flattenToString()
-    val short = component.flattenToShortString()
-    return enabled.split(':').any { it.equals(full, ignoreCase = true) || it.equals(short, ignoreCase = true) }
+  /** Timely's own page when the phone supports it, otherwise the list of apps. */
+  private fun openSettings(c: Context, action: String) {
+    try {
+      c.startActivity(Intent(action, Uri.fromParts("package", c.packageName, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    } catch (ignored: ActivityNotFoundException) {
+      c.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
   }
 
   private fun appInfo(c: Context, pkg: String): ApplicationInfo? =

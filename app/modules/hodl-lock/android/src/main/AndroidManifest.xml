@@ -1,9 +1,14 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <!-- See which app comes to the front (package name only). The user grants it in Settings. -->
+  <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
+  <!-- Show the Pause card over a paused app. The user grants it in Settings. -->
+  <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
   <!-- Package visibility (Android 11+) so Timely can show which trading apps are installed and their names. -->
   <queries>
@@ -20,18 +25,14 @@
   </queries>
 
   <application>
-    <service
-      android:name="ledgeapp.hodl.HodlAccessibilityService"
-      android:exported="true"
-      android:label="@string/hodl_accessibility_label"
-      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+    <receiver
+      android:name="ledgeapp.hodl.HodlBootReceiver"
+      android:exported="false">
       <intent-filter>
-        <action android:name="android.accessibilityservice.AccessibilityService" />
+        <action android:name="android.intent.action.BOOT_COMPLETED" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
       </intent-filter>
-      <meta-data
-        android:name="android.accessibilityservice"
-        android:resource="@xml/hodl_accessibility" />
-    </service>
+    </receiver>
 
     <service
       android:name="ledgeapp.hodl.HodlWatcherService"
@@ -39,7 +40,7 @@
       android:foregroundServiceType="specialUse">
       <property
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-        android:value="Checks the user's token prices so a self-chosen pause card before trading apps lifts when the market moves" />
+        android:value="Notices when the user opens a trading app they chose to pause and shows a pause card, and checks their token prices so the card lifts when the market moves" />
     </service>
 
     <activity

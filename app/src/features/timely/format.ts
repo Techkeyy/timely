@@ -51,7 +51,7 @@ export type Status =
 
 export function statusOf(s: HodlState): Status {
   if (!s.lockEnabled) return { kind: 'off' }
-  if (!s.a11yEnabled) return { kind: 'needs-permission' }
+  if (!s.canPause) return { kind: 'needs-permission' }
   if (s.unlockedUntil > s.now) return { kind: 'open', until: s.unlockedUntil }
   if (s.inWindow) return { kind: 'window', untilMinute: s.windowStartMinute + s.windowDurationMinutes }
   return { kind: 'locked' }
