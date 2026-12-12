@@ -24,7 +24,15 @@ class HodlForeground(private val context: Context) {
   private var thread: HandlerThread? = null
   private var handler: Handler? = null
 
-  // Only touched on the handler thread once it runs.
+  // queryEvents() can hang for seconds just as an app is launched from the home screen: before it
+  // answers, Android asks its shortcut service, which the launcher is keeping busy. While one hangs,
+  // this second thread asks queryUsageStats() instead, which skips that step.
+  private var backupThread: HandlerThread? = null
+  private var backup: Handler? = null
+  @Volatile private var queryStartedAt = 0L
+
+  // Guards handledAt, lastPkg and lastLaunchAt, which both threads use.
+  private val lock = Any()
   private var handledAt = 0L
   private var lookFrom = 0L
   private var lastPkg: String? = null
@@ -55,6 +63,20 @@ class HodlForeground(private val context: Context) {
       }
     }
 
+  private val backupTick =
+    object : Runnable {
+      override fun run() {
+        val started = queryStartedAt
+        if (started == 0L) return // the query came back in time
+        try {
+          lookByStats()
+        } catch (e: Throwable) {
+          HodlStore.log(context, "backup_fail", "${e.javaClass.simpleName}: ${e.message ?: ""}")
+        }
+        if (queryStartedAt == started) backup?.postDelayed(this, POLL_MS)
+      }
+    }
+
   fun start() {
     if (thread != null) return
     // Look back a little: after a reboot or an update the app may have opened before we started.
@@ -65,6 +87,9 @@ class HodlForeground(private val context: Context) {
     val t = HandlerThread("timely-foreground", Process.THREAD_PRIORITY_DISPLAY).also { it.start() }
     thread = t
     handler = Handler(t.looper)
+    val b = HandlerThread("timely-foreground-2", Process.THREAD_PRIORITY_DISPLAY).also { it.start() }
+    backupThread = b
+    backup = Handler(b.looper)
     wake()
   }
 
@@ -80,17 +105,29 @@ class HodlForeground(private val context: Context) {
     handler = null
     thread?.quitSafely()
     thread = null
+    backup?.removeCallbacksAndMessages(null)
+    backup = null
+    backupThread?.quitSafely()
+    backupThread = null
   }
 
   private fun look() {
     val now = System.currentTimeMillis()
     // The clock was set back: start again from now rather than ignore every new event.
-    if (handledAt > now + 1_000) handledAt = now
+    synchronized(lock) { if (handledAt > now + 1_000) handledAt = now }
     gapMs = if (lastLookAt > 0) now - lastLookAt else -1
     lastLookAt = now
     // Always reach back past the previous look (up to a minute), so a stalled phone can't make us miss an open.
     val from = minOf(lookFrom, now - LOOKBACK_MS).coerceAtLeast(now - START_LOOKBACK_MS)
-    val events = usage.queryEvents(from, now + 1_000) ?: return
+    queryStartedAt = now
+    backup?.postDelayed(backupTick, SLOW_QUERY_MS)
+    val events =
+      try {
+        usage.queryEvents(from, now + 1_000)
+      } finally {
+        queryStartedAt = 0L
+        backup?.removeCallbacks(backupTick)
+      } ?: return
     lookFrom = now - 1_000
     val e = UsageEvents.Event()
     var pkg: String? = null
@@ -104,12 +141,33 @@ class HodlForeground(private val context: Context) {
         at = e.timeStamp
       }
     }
-    if (pkg == null || at <= handledAt) return
-    if (onFront(pkg, at, now)) handledAt = at
+    if (pkg != null) front(pkg, at, now, "events")
   }
 
+  /** The backup look: the package used last is the one in front. */
+  private fun lookByStats() {
+    val first = lastUsed() ?: return
+    if (synchronized(lock) { first.second <= handledAt }) return
+    // Leaving an app also counts as using it, so make sure it is still the latest a moment later.
+    Thread.sleep(CONFIRM_MS)
+    if (lastUsed() == first) front(first.first, first.second, System.currentTimeMillis(), "stats")
+  }
+
+  private fun lastUsed(): Pair<String, Long>? {
+    val now = System.currentTimeMillis()
+    return usage
+      .queryUsageStats(UsageStatsManager.INTERVAL_DAILY, now - START_LOOKBACK_MS, now + 1_000)
+      ?.maxByOrNull { it.lastTimeUsed }
+      ?.let { it.packageName to it.lastTimeUsed }
+  }
+
+  private fun front(pkg: String, at: Long, now: Long, src: String) =
+    synchronized(lock) {
+      if (at > handledAt && onFront(pkg, at, now, src)) handledAt = at
+    }
+
   /** False = look at this same event again on the next tick. */
-  private fun onFront(pkg: String, at: Long, now: Long): Boolean {
+  private fun onFront(pkg: String, at: Long, now: Long, src: String): Boolean {
     if (pkg == context.packageName) return true // our own card or the Timely app
     HodlStore.setLastSeenPackage(context, pkg)
     if (pkg !in HodlStore.lockedPackages(context)) return true
@@ -145,7 +203,7 @@ class HodlForeground(private val context: Context) {
       }
     try {
       context.startActivity(intent)
-      HodlStore.log(context, "detect", "pkg=$pkg afterMs=${now - at} gapMs=$gapMs queryMs=${System.currentTimeMillis() - now}")
+      HodlStore.log(context, "detect", "pkg=$pkg afterMs=${now - at} gapMs=$gapMs src=$src")
     } catch (e: Throwable) {
       HodlStore.log(context, "launch_fail", "${e.javaClass.simpleName}: ${e.message ?: ""}")
     }
@@ -156,6 +214,8 @@ class HodlForeground(private val context: Context) {
     const val POLL_MS = 250L
     const val IDLE_MS = 2_000L
     const val SCREEN_OFF_MS = 1_000L
+    const val SLOW_QUERY_MS = 120L
+    const val CONFIRM_MS = 80L
     const val LOOKBACK_MS = 5_000L
     const val START_LOOKBACK_MS = 60_000L
     const val RELAUNCH_MS = 1_500L
