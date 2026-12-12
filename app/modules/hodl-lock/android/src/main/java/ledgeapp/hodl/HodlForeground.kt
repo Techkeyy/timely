@@ -15,7 +15,7 @@ import android.provider.Settings
 /**
  * Notices which app comes to the front (package name only) through Android's usage access, and
  * shows the Pause card over locked apps while the bag is quiet. Runs inside HodlWatcherService and
- * looks only while the screen is on. Starting the card from the background needs
+ * looks for opened apps only while the screen is on. Starting the card from the background needs
  * "Display over other apps".
  */
 class HodlForeground(private val context: Context) {
@@ -26,14 +26,22 @@ class HodlForeground(private val context: Context) {
 
   // Only touched on the handler thread once it runs.
   private var handledAt = 0L
+  private var lookFrom = 0L
   private var lastPkg: String? = null
   private var lastLaunchAt = 0L
+  private var lastLookAt = 0L
+  private var gapMs = 0L
 
   private val tick =
     object : Runnable {
       override fun run() {
-        // Screen off: stop looking. wake() starts the loop again.
-        if (!power.isInteractive) return
+        // Screen off: only check whether it is back on. The SCREEN_ON broadcast calls wake(), but
+        // Android can deliver it seconds late, so the loop never depends on it alone.
+        if (!power.isInteractive) {
+          lastLookAt = 0L
+          handler?.postDelayed(this, SCREEN_OFF_MS)
+          return
+        }
         var next = IDLE_MS
         try {
           if (HodlStore.lockEnabled(context) && canPause(context)) {
@@ -49,8 +57,12 @@ class HodlForeground(private val context: Context) {
 
   fun start() {
     if (thread != null) return
-    handledAt = System.currentTimeMillis()
-    val t = HandlerThread("timely-foreground").also { it.start() }
+    // Look back a little: after a reboot or an update the app may have opened before we started.
+    val now = System.currentTimeMillis()
+    handledAt = now - START_LOOKBACK_MS
+    lookFrom = handledAt
+    // Above normal, so a trading app's own heavy start-up doesn't hold up the card.
+    val t = HandlerThread("timely-foreground", Process.THREAD_PRIORITY_DISPLAY).also { it.start() }
     thread = t
     handler = Handler(t.looper)
     wake()
@@ -74,7 +86,10 @@ class HodlForeground(private val context: Context) {
     val now = System.currentTimeMillis()
     // The clock was set back: start again from now rather than ignore every new event.
     if (handledAt > now + 1_000) handledAt = now
-    val events = usage.queryEvents(now - LOOKBACK_MS, now + 1_000) ?: return
+    gapMs = if (lastLookAt > 0) now - lastLookAt else -1
+    lastLookAt = now
+    val events = usage.queryEvents(if (lookFrom > 0) lookFrom else now - LOOKBACK_MS, now + 1_000) ?: return
+    lookFrom = 0L
     val e = UsageEvents.Event()
     var pkg: String? = null
     var at = 0L
@@ -128,7 +143,7 @@ class HodlForeground(private val context: Context) {
       }
     try {
       context.startActivity(intent)
-      HodlStore.log(context, "detect", "pkg=$pkg afterMs=${now - at}")
+      HodlStore.log(context, "detect", "pkg=$pkg afterMs=${now - at} gapMs=$gapMs queryMs=${System.currentTimeMillis() - now}")
     } catch (e: Throwable) {
       HodlStore.log(context, "launch_fail", "${e.javaClass.simpleName}: ${e.message ?: ""}")
     }
@@ -138,7 +153,9 @@ class HodlForeground(private val context: Context) {
   companion object {
     const val POLL_MS = 250L
     const val IDLE_MS = 2_000L
+    const val SCREEN_OFF_MS = 1_000L
     const val LOOKBACK_MS = 5_000L
+    const val START_LOOKBACK_MS = 60_000L
     const val RELAUNCH_MS = 1_500L
     const val FAIL_OPEN_PASS_MS = 60_000L
 
