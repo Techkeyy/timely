@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router'
 import { useState } from 'react'
 import { Text, View } from 'react-native'
 
@@ -16,6 +17,7 @@ import {
   whenText,
 } from '@/features/timely/strict'
 import { TimeStepper } from '@/features/timely/time-stepper'
+import { turnTimelyOn } from '@/features/timely/timely-feature-turn-on'
 import { Action, Chip, Dot, Eyebrow, Notice, Num, Page, Panel, Txt } from '@/features/timely/ui'
 import { isWalletCancel } from '@/features/timely/use-connect'
 import { useTimelyState } from '@/features/timely/use-timely-state'
@@ -30,6 +32,7 @@ const STILL_OPENS = [
 ]
 
 export function TimelyFeatureStrict() {
+  const router = useRouter()
   const { refresh, state } = useTimelyState(15_000)
   const wallet = useTimelyWallet()
   const [pick, setPick] = useState<StrictChoiceKey | 'custom'>('evening')
@@ -66,8 +69,19 @@ export function TimelyFeatureStrict() {
   const account = wallet.account ? String(wallet.account.address) : null
   const pledge = active ? getPledge() : null
 
+  /** A pledge to keep apps paused means nothing while Timely is off, so strict mode switches it on. */
+  const ensureOn = async () => {
+    if (!state.lockEnabled) await turnTimelyOn()
+    else if (!state.watcherRunning) await Hodl?.start()
+  }
+
   const turnOn = async (sign: boolean) => {
     if (!choice) return
+    if (!state.canPause) {
+      // Without the two Android switches nothing would be paused: sort those out before the pledge.
+      router.push('/settings/permission')
+      return
+    }
     setError(null)
     setDone(null)
     setBusy(sign ? 'sign' : 'plain')
@@ -83,7 +97,15 @@ export function TimelyFeatureStrict() {
         setError('Strict mode is already on until later than that. It can be extended, not shortened.')
         return
       }
-      setDone(sign ? 'Signed. Strict mode is on.' : 'Strict mode is on, not signed.')
+      try {
+        await ensureOn()
+      } catch (e) {
+        setError(`Strict mode is set, but Timely couldn’t start watching: ${String(e)}`)
+        return
+      }
+      setDone(
+        sign ? 'Signed. Strict mode is on and your apps are paused.' : 'Strict mode is on and your apps are paused. Not signed.',
+      )
     } catch (e) {
       setError(
         isWalletCancel(e)
@@ -121,6 +143,20 @@ export function TimelyFeatureStrict() {
           </Txt>
         </View>
       )}
+
+      {active && !state.lockEnabled ? (
+        <View className="gap-3">
+          <Notice tone="error">Timely is off, so your apps aren’t paused right now.</Notice>
+          <Action
+            label="Turn Timely on"
+            onPress={() =>
+              void ensureOn()
+                .catch((e: unknown) => setError(`Timely couldn’t start watching: ${String(e)}`))
+                .finally(refresh)
+            }
+          />
+        </View>
+      ) : null}
 
       {active ? (
         <Panel>

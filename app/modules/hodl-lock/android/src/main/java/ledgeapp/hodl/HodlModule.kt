@@ -91,6 +91,8 @@ class HodlModule : Module() {
         false
       } else {
         HodlStore.setStrict(c, until, signature?.trim()?.takeIf { it.isNotEmpty() })
+        // The pledge is "paused until", so a leftover 10-minute open ends now.
+        if (until > now) HodlStore.setUnlockedUntil(c, 0L)
         HodlStore.log(c, "strict", "until=$until signed=${signature != null}")
         true
       }
