@@ -151,7 +151,7 @@ Scaffolded with `npx solana-mobile@latest create` (the `expo-kit-wallet` templat
 - **Native, not a webview.** The Pause card is a native Android activity shown over the trading app, usually within 0.4 seconds of it opening. A browser tab can't do that.
 - **Mobile Wallet Adapter end to end.** Sign in with Solana on connect, `signMessages` for the strict pledge, `signAndSendTransactions` for Move to USDC. Timely never holds a key.
 - **Seeker aware.** If the connected wallet holds the Seeker Genesis Token, the app shows it.
-- **Ready for the dApp Store.** Release-signed APK, Digital Asset Links for `fun.timely.app`, listing published. 1.0.0 was declined over the accessibility install warning; 1.1 removes the cause.
+- **Ready for the dApp Store.** Release-signed APK, Digital Asset Links for `fun.timely.app`, listing published. 1.0.0 was declined over the accessibility install warning; 1.1.0 removes the cause and was resubmitted on 14 Dec 2026 (in review).
 
 ## How I tried to break it
 
