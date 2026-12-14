@@ -12,7 +12,7 @@ Timely watches your real wallet with CoinGecko prices. While your bag is quiet, 
 
 <sub>Built for the CoinGecko × Solana Mobile "Long Tail: Seeker Mobile Apps with CoinGecko Data" track on Superteam Earn. Built from scratch during the hackathon: first commit 7 Dec 2026, all code in this repo is new.</sub>
 
-> **Judges: one APK, straight from your phone's browser.** Download [`timely.apk`](https://github.com/Techkeyy/timely/releases/latest/download/timely.apk), let Play Protect scan it, install, connect a wallet, then open Phantom: the Pause card comes up over the real app. The [3-minute walkthrough](#judge-walkthrough-3-minutes) covers every step. The demo video was recorded on 1.0, so its setup step shows Android's accessibility screen; since 1.1 setup is two ordinary switches instead, and everything after it is the same.
+> **Judges: one APK, straight from your phone's browser.** Download [`timely.apk`](https://github.com/Techkeyy/timely/releases/latest/download/timely.apk), let Play Protect scan it, install, connect a wallet, then open Phantom: the Pause card comes up over the real app. The [3-minute walkthrough](#judge-walkthrough-3-minutes) covers every step. The demo video's phone footage was recorded on 1.0; the screens it shows work the same in 1.1.
 
 ---
 
