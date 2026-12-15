@@ -12,7 +12,7 @@ Timely watches your real wallet with CoinGecko prices. While your bag is quiet, 
 
 <sub>Built for the CoinGecko × Solana Mobile "Long Tail: Seeker Mobile Apps with CoinGecko Data" track on Superteam Earn. Built from scratch during the hackathon: first commit 7 Dec 2026, all code in this repo is new.</sub>
 
-> **Solana dApp Store:** not live there as of 15 Dec 2026. The review of 1.1.0 asked why Timely needs "Display over other apps". It is what puts the Pause card on top of Phantom: Android doesn't let an app open a screen over another one without it ([Android docs](https://developer.android.com/guide/components/activities/background-starts)). The next submission will explain that and drop permissions Timely doesn't use. Until then, install the [APK above](https://github.com/Techkeyy/timely/releases/latest/download/timely.apk) from your phone's browser.
+> **Solana dApp Store:** in review as of 15 Dec 2026, so it may be live by the time you read this. The review of 1.1.0 asked why Timely needs "Display over other apps". It is what puts the Pause card on top of Phantom: Android doesn't let an app open a screen over another one without it ([Android docs](https://developer.android.com/guide/components/activities/background-starts)). Version 1.1.1, submitted on 15 Dec, explains that during setup and drops permissions Timely doesn't use; the rest of the app is the same as 1.1.0. You don't need the store to try Timely: install the [APK above](https://github.com/Techkeyy/timely/releases/latest/download/timely.apk) from your phone's browser.
 
 > **Judges: one APK, straight from your phone's browser.** Download [`timely.apk`](https://github.com/Techkeyy/timely/releases/latest/download/timely.apk), let Play Protect scan it, install, connect a wallet, then open Phantom: the Pause card comes up over the real app. The [3-minute walkthrough](#judge-walkthrough-3-minutes) covers every step. The demo video's phone footage was recorded on 1.0; the screens it shows work the same in 1.1.
 
@@ -153,7 +153,7 @@ Scaffolded with `npx solana-mobile@latest create` (the `expo-kit-wallet` templat
 - **Native, not a webview.** The Pause card is a native Android activity shown over the trading app, usually within 0.4 seconds of it opening. A browser tab can't do that.
 - **Mobile Wallet Adapter end to end.** Sign in with Solana on connect, `signMessages` for the strict pledge, `signAndSendTransactions` for Move to USDC. Timely never holds a key.
 - **Seeker aware.** If the connected wallet holds the Seeker Genesis Token, the app shows it.
-- **Ready for the dApp Store.** Release-signed APK, Digital Asset Links for `fun.timely.app`, listing published. 1.0.0 was declined over the accessibility install warning; 1.1.0 fixed that, and its review on 15 Dec asked for a reason for "Display over other apps", which the Pause card needs. A new submission is being prepared.
+- **Ready for the dApp Store.** Release-signed APK, Digital Asset Links for `fun.timely.app`, listing published. 1.0.0 was declined over the accessibility install warning; 1.1.0 fixed that, and its review on 15 Dec asked for a reason for "Display over other apps", which the Pause card needs. 1.1.1 explains it and has been in review since 15 Dec.
 
 ## How I tried to break it
 
