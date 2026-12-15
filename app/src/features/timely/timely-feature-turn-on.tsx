@@ -158,13 +158,13 @@ export function TimelyFeatureTurnOn({ mode }: { mode: 'onboarding' | 'settings' 
               done={access.usage}
               first
               n={1}
-              text="Find Timely in the list, open it and switch it on. Then come back here."
+              text="So Timely can notice when you open an app you paused. It sees the app’s name, never what’s on the screen. Find Timely in the list, open it and switch it on, then come back here."
               title="Usage access"
             />
             <GuideStep
               done={access.overlay}
               n={2}
-              text="Find Timely in the list, open it and switch it on."
+              text="So the Pause card can appear on top of that app. Android needs your OK for this, and Timely uses it for nothing else. Find Timely in the list, open it and switch it on."
               title="Display over other apps"
             />
             {mayNeedRestrictedSettings() ? (
